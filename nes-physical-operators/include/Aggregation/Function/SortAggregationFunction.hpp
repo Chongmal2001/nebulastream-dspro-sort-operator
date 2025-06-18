@@ -29,7 +29,7 @@
 namespace NES
 {
 
-class SortAggregationFunction
+class SortAggregationFunction : public AggregationFunction
 {
 public:
     SortAggregationFunction(
@@ -48,7 +48,7 @@ public:
         nautilus::val<AggregationState*> aggregationState2,
         PipelineMemoryProvider& pipelineMemoryProvider);
     ///Rückgabewert=PagedVector überprüfen
-    Interface::PagedVectorRef lower(nautilus::val<AggregationState*> aggregationState, PipelineMemoryProvider& pipelineMemoryProvider);
+    Interface::PagedVectorRef lowerSort(nautilus::val<AggregationState*> aggregationState, PipelineMemoryProvider& pipelineMemoryProvider);
     void reset(nautilus::val<AggregationState*> aggregationState, PipelineMemoryProvider& pipelineMemoryProvider);
     void cleanup(nautilus::val<AggregationState*> aggregationState);
     [[nodiscard]] size_t getSizeOfStateInBytes() const;
