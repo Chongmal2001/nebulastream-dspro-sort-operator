@@ -16,7 +16,7 @@
 
 #include <cstddef>
 #include <memory>
-///#include <Aggregation/Function/AggregationFunction.hpp>
+#include <Aggregation/Function/AggregationFunction.hpp>
 #include <DataTypes/DataType.hpp>
 #include <Functions/PhysicalFunction.hpp>
 #include <Nautilus/Interface/MemoryProvider/TupleBufferMemoryProvider.hpp>
@@ -24,12 +24,10 @@
 #include <Runtime/AbstractBufferProvider.hpp>
 #include <val_concepts.hpp>
 #include <Nautilus/Interface/PagedVector/PagedVector.hpp>
+#include <Nautilus/Interface/PagedVector/PagedVectorRef.hpp>
 
 namespace NES
 {
-struct AggregationState
-{
-};
 
 class SortAggregationFunction
 {
@@ -50,7 +48,7 @@ public:
         nautilus::val<AggregationState*> aggregationState2,
         PipelineMemoryProvider& pipelineMemoryProvider);
     ///Rückgabewert=PagedVector überprüfen
-    Interface::PagedVector lower(nautilus::val<AggregationState*> aggregationState, PipelineMemoryProvider& pipelineMemoryProvider);
+    Interface::PagedVectorRef lower(nautilus::val<AggregationState*> aggregationState, PipelineMemoryProvider& pipelineMemoryProvider);
     void reset(nautilus::val<AggregationState*> aggregationState, PipelineMemoryProvider& pipelineMemoryProvider);
     void cleanup(nautilus::val<AggregationState*> aggregationState);
     [[nodiscard]] size_t getSizeOfStateInBytes() const;
