@@ -26,7 +26,7 @@ namespace NES
 /// This struct models the information for an aggregation window trigger
 /// As we are triggering the probe pipeline by passing a tuple buffer to the probe operator, we assume that the tuple buffer
 /// is large enough to store all slices of the window to be triggered.
-struct EmittedAggregationWindow
+struct EmittedSortWindow
 {
     WindowInfo windowInfo;
     std::unique_ptr<Nautilus::Interface::HashMap>

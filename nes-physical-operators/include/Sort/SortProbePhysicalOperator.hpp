@@ -11,7 +11,7 @@
 
 #include <cstdint>
 #include <memory>
-#include <Aggregation/WindowAggregation.hpp>
+#include <Sort/WindowSort.hpp>
 #include <Nautilus/Interface/RecordBuffer.hpp>
 #include <Runtime/Execution/OperatorHandler.hpp>
 #include <Windowing/WindowMetaData.hpp>
@@ -20,15 +20,19 @@
 namespace NES
 {
 
-class SortProbePhysicalOperator final : public WindowAggregation, public WindowProbePhysicalOperator
+class SortProbePhysicalOperator final : public WindowSort, public WindowProbePhysicalOperator
 {
 public:
     SortProbePhysicalOperator(
-        const std::shared_ptr<WindowAggregation>& windowAggregationOperator,
+        const std::shared_ptr<WindowSort>& windowSortOperator,
         OperatorHandlerId operatorHandlerId,
-        WindowMetaData windowMetaData);
+        WindowMetaData windowMetaData,
+        std::shared_ptr<Nautilus::Interface::MemoryProvider::TupleBufferMemoryProvider> memProviderPagedVector);
     SortProbePhysicalOperator(const SortProbePhysicalOperator& other);
     void open(ExecutionContext& executionCtx, RecordBuffer& recordBuffer) const override;
+
+private:
+    std::shared_ptr<Nautilus::Interface::MemoryProvider::TupleBufferMemoryProvider> memProviderPagedVector;
 };
 
 }
