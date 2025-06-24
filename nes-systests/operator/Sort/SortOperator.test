@@ -32,9 +32,10 @@ Source stream3 INT32 i1 INT32 i2 INT32 i3 INT32 i4 INT32 i5 INT32 i6 INT32 i7 IN
 # Sink streams new
 # Sortierung passiert auf Werteebene. Es werden nicht die ganzen Tuples sortiert.
 
-SINK sinkSortedStream1 UINT64 stream$start UINT64 stream$end ARRAY[INT8] stream$i8_out
-SINK sinkSortedStream2 UINT64 stream$start UINT64 stream$end ARRAY[INT8] sorted_i8 ARRAY[INT16] sorted_i16
-SINK sinkSortedStream3 UINT64 stream$start UINT64 stream$end ARRAY[INT32] sorted_i1 ARRAY[INT32] sorted_i2 ARRAY[INT32] sorted_i3 ARRAY[INT32] sorted_i4 ARRAY[INT32] sorted_i5 ARRAY[INT32] sorted_i6 ARRAY[INT32] sorted_i7 ARRAY[INT32] sorted_i8 ARRAY[INT32] sorted_i9 ARRAY[INT32] sorted_i10
+# Rückgabewert noch kein ARRAY, wegen debugging
+SINK sinkSortedStream1 UINT64 stream$start UINT64 stream$end INT8 stream$i8_out
+SINK sinkSortedStream2 UINT64 stream$start UINT64 stream$end INT8 sorted_i8 INT16 sorted_i16
+SINK sinkSortedStream3 UINT64 stream$start UINT64 stream$end INT32 sorted_i1 INT32 sorted_i2 INT32 sorted_i3 INT32 sorted_i4 INT32 sorted_i5 INT32 sorted_i6 INT32 sorted_i7 INT32 sorted_i8 INT32 sorted_i9 INT32 sorted_i10
 
 
 SELECT SORT(i8) as sorted_i8
