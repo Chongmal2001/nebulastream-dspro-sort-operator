@@ -234,7 +234,7 @@ timeUnit: MS
 
 timestampParameter: IDENTIFIER;
 
-functionName:  IDENTIFIER | AVG | MAX | MIN | SUM | COUNT | MEDIAN;
+functionName:  IDENTIFIER | AVG | MAX | MIN | SUM | COUNT | MEDIAN | SORT ;
 
 sinkClause: INTO sink (',' sink)*;
 
@@ -407,6 +407,7 @@ MIN: 'MIN' | 'min';
 MAX: 'MAX' | 'max';
 AVG: 'AVG' | 'avg';
 SUM: 'SUM' | 'sum';
+SORT: 'SORT' | 'sort';
 COUNT: 'COUNT' | 'count';
 MEDIAN: 'MEDIAN' | 'median';
 WATERMARK: 'WATERMARK' | 'watermark';
