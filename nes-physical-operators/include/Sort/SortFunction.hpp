@@ -17,7 +17,7 @@ namespace NES
 struct SortState
 {
 };
-
+/// Base class for all sort functions
 class SortFunction
 {
 public:
