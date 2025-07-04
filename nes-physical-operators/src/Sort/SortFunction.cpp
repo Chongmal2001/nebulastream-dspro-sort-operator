@@ -54,6 +54,28 @@
             memArea1,
             memArea2);
     }
+
+    Interface::PagedVectorRef
+    SortFunction::lower(const nautilus::val<SortState*> sortState, PipelineMemoryProvider& pipelineMemoryProvider)
+    {
+        /// Getting the paged vector from the sort state
+        const auto pagedVectorPtr = static_cast<nautilus::val<Interface::PagedVector*>>(sortState);
+        const Interface::PagedVectorRef pagedVectorRef(pagedVectorPtr, memProviderPagedVector, pipelineMemoryProvider.bufferProvider);
+        const auto allFieldNames = memProviderPagedVector->getMemoryLayout()->getSchema().getFieldNames();
+        const auto numberOfEntries = invoke(
+            +[](const Interface::PagedVector* pagedVector)
+            {
+                const auto numberOfEntriesVal = pagedVector->getTotalNumberOfEntries();
+                INVARIANT(numberOfEntriesVal > 0, "The number of entries in the paged vector must be greater than 0");
+                return numberOfEntriesVal;
+            },
+            pagedVectorPtr);
+        /// TODO: implement sort logic
+
+
+        return pagedVectorRef;
+    }
+
     
     void SortFunction::reset(const nautilus::val<SortState*> sortState, PipelineMemoryProvider&)
     {
