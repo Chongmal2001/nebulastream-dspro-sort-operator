@@ -467,6 +467,10 @@ void AntlrSQLQueryPlanCreator::exitPrimaryQuery(AntlrSQLParser::PrimaryQueryCont
             queryPlan = LogicalPlanBuilder::addSelection(*havingExpr, queryPlan);
         }
     }
+    /// Handle ORDER BY after aggregations
+    if (!helper.orderByFields.empty()){
+        queryPlan = LogicalPlanBuilder::addWindowSort(queryPlan, helper.windowType, helper.orderByFields);
+    }
     helpers.pop();
     if (helpers.empty() || helper.isSetOperation)
     {
@@ -917,5 +921,34 @@ void AntlrSQLQueryPlanCreator::exitAggregationClause(AntlrSQLParser::Aggregation
     helper.isGroupBy = false;
     poppush(helper);
     AntlrSQLBaseListener::exitAggregationClause(context);
+}
+/// enter/exit methods for ORDER BY
+void AntlrSQLQueryPlanCreator::enterQueryOrganization(AntlrSQLParser::QueryOrganizationContext* context)
+{
+    AntlrSQLHelper helper = helpers.top();
+    helper.isOrderBy = true;
+    poppush(helper);
+    AntlrSQLQueryPlanCreator::enterQueryOrganization(context);
+
+}
+
+void AntlrSQLQueryPlanCreator::exitQueryOrganization(AntlrSQLParser::QueryOrganizationContext* context)
+{
+    AntlrSQLHelper helper = helpers.top();
+    helper.isOrderBy = false;
+    poppush(helper);
+    AntlrSQLQueryPlanCreator::exitQueryOrganization(context);
+}
+
+void AntlrSQLQueryPlanCreator::exitSortItem(AntlrSQLParser::SortItemContext* context)
+{
+    AntlrSQLHelper helper = helpers.top();
+    if (helper.isOrderBy) {
+        std::string fieldName = context->expression()->getText();
+        bool ascending = context->DESC() == nullptr; // default ASC if DESC not present
+        helper.orderByFields.emplace_back(std::pair(FieldAccessLogicalFunction(fieldName), ascending));
+        poppush(helper);
+        AntlrSQLQueryPlanCreator::exitSortItem(context);
+    }
 }
 }

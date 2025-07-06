@@ -55,6 +55,7 @@ public:
     bool isTimeBasedWindow = true;
     bool isSetOperation = false;
     bool isGroupBy = false;
+    bool isOrderBy = false;
     bool hasMultipleAttributes = false;
     bool isInFunctionCall() const { return not functionBuilder.empty(); }
     bool isInAggFunction() const { return not windowAggs.empty(); }
@@ -73,6 +74,8 @@ public:
     std::vector<LogicalFunction> joinKeyRelationHelper;
     std::vector<std::string> joinSourceRenames;
     JoinLogicalOperator::JoinType joinType;
+    /// store sort direction for every field
+    std::vector<std::pair<FieldAccessLogicalFunction, bool>> orderByFields;
 
     /// Utility variables to keep state between enter/exit parser function calls.
     size_t opBoolean; ///anonymous token enum in AntlrSQLLexer.h

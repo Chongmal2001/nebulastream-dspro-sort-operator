@@ -68,4 +68,14 @@ inline bool operator==(const SerializableFunction& lhs, const SerializableFuncti
     return lhs.SerializeAsString() == rhs.SerializeAsString();
 }
 
+inline bool operator==(const SortField& lhs, const SortField& rhs)
+{
+    return lhs.SerializeAsString() == rhs.SerializeAsString();
+}
+
+inline bool operator==(Const SortFieldsList& lhs, const SortFieldsList& rhs)
+{
+    return lhs.SerializeAsString() == rhs.SerializeAsString();
+}
+
 }

@@ -210,4 +210,36 @@ LogicalPlan LogicalPlanBuilder::addBinaryOperatorAndUpdateSource(
     leftLogicalPlan.rootOperators.push_back(rightLogicalPlan.rootOperators[0]);
     return promoteOperatorToRoot(leftLogicalPlan, operatorNode);
 }
+/// mostly copied from addWindowAggregation
+LogicalPlan LogicalPlanBuilder::addWindowSort(
+    LogicalPlan queryPlan,
+    const std::shared_ptr<Windowing::WindowType>& windowType,
+    std::vector<std::pair<FieldAccessLogicalFunction, bool>> sortFieldsAndDirections)
+{
+    PRECONDITION(not queryPlan.rootOperators.empty(), "invalid query plan, as the root operator is empty");
+
+    if (auto* timeBasedWindowType = dynamic_cast<Windowing::TimeBasedWindowType*>(windowType.get()))
+    {
+        switch (timeBasedWindowType->getTimeCharacteristic().getType())
+        {
+            case Windowing::TimeCharacteristic::Type::IngestionTime:
+                queryPlan = promoteOperatorToRoot(queryPlan, IngestionTimeWatermarkAssignerLogicalOperator());
+                break;
+            case Windowing::TimeCharacteristic::Type::EventTime:
+                queryPlan = promoteOperatorToRoot(
+                    queryPlan,
+                    EventTimeWatermarkAssignerLogicalOperator(
+                        FieldAccessLogicalFunction(timeBasedWindowType->getTimeCharacteristic().field.name),
+                        timeBasedWindowType->getTimeCharacteristic().getTimeUnit()));
+                break;
+        }
+    }
+    else
+    {
+        throw NotImplemented("Only TimeBasedWindowType is supported for now");
+    }
+
+    auto inputSchema = queryPlan.rootOperators[0].getOutputSchema();
+    return promoteOperatorToRoot(queryPlan, WindowSortLogicalOperator(std::move(sortFieldsAndDirections), windowType));
+}
 }

@@ -67,6 +67,7 @@ public:
         EnumWrapper,
         FunctionList,
         AggregationFunctionList,
+        SortFieldsList,
         WindowInfos>;
     using Config = std::unordered_map<std::string, ConfigType>;
 

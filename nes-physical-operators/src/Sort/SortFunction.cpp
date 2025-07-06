@@ -16,42 +16,45 @@
 #include <val.hpp>
 #include <val_ptr.hpp>
 
-namespace NES
+    namespace NES
 {
-SortFunction::SortFunction(
-    DataType inputType,
-    DataType resultType,
-    std::pair<nautilus::val<Interface::MemoryProvider::FieldOffsets, nautilus::val<bool>> sortFieldsAndDirections,
-    std::shared_ptr<Nautilus::Interface::MemoryProvider::TupleBufferMemoryProvider> memProviderPagedVector)
-    : inputType(std::move(inputType))
-    , resultType(std::move(resultType))
-    , sortFieldsAndDirections(std::move(sortFieldsAndDirections))
-    , memProviderPagedVector(std::move(memProviderPagedVector))
-{
-}
+    SortFunction::SortFunction(
+        DataType inputType,
+        DataType resultType,
+        Nautilus::Record::RecordFieldIdentifier resultFieldIdentifier,
+        std::shared_ptr<Nautilus::Interface::MemoryProvider::TupleBufferMemoryProvider> memProviderPagedVector)
+        : inputType(std::move(inputType))
+        , resultType(std::move(resultType))
+        , resultFieldIdentifier(std::move(resultFieldIdentifier))
+        , memProviderPagedVector(std::move(memProviderPagedVector))
+    {
+    }
 
-void SortFunction::lift(const nautilus::val<SortState*>& sortState, PipelineMemoryProvider& pipelineMemoryProvider, const Record& record)
-{
-    /// Adding the record to the paged vector. We are storing the full record in the paged vector for now.
-    const auto memArea = static_cast<nautilus::val<int8_t*>>(sortState);
-    const Interface::PagedVectorRef pagedVectorRef(memArea, memProviderPagedVector, pipelineMemoryProvider.bufferProvider);
-    pagedVectorRef.writeRecord(record, pipelineMemoryProvider.bufferProvider);
-}
+    void SortFunction::lift(
+        const nautilus::val<SortState*>& sortState, PipelineMemoryProvider& pipelineMemoryProvider, const Record& record)
+    {
+        /// Adding the record to the paged vector. We are storing the full record in the paged vector for now.
+        const auto memArea = static_cast<nautilus::val<int8_t*>>(sortState);
+        const Interface::PagedVectorRef pagedVectorRef(memArea, memProviderPagedVector, pipelineMemoryProvider.bufferProvider);
+        pagedVectorRef.writeRecord(record, pipelineMemoryProvider.bufferProvider);
+    }
 
-void SortFunction::combine(const nautilus::val<SortState*> sortState1, const nautilus::val<SortState*> sortState2, PipelineMemoryProvider&)
-{
-    /// Getting the paged vectors from the sort states
-    const auto memArea1 = static_cast<nautilus::val<Interface::PagedVector*>>(sortState1);
-    const auto memArea2 = static_cast<nautilus::val<Interface::PagedVector*>>(sortState2);
+    void SortFunction::combine(
+        const nautilus::val<SortState*> sortState1,
+        const nautilus::val<SortState*> sortState2,
+        PipelineMemoryProvider&)
+    {
+        /// Getting the paged vectors from the sort states
+        const auto memArea1 = static_cast<nautilus::val<Interface::PagedVector*>>(sortState1);
+        const auto memArea2 = static_cast<nautilus::val<Interface::PagedVector*>>(sortState2);
 
-    /// Calling the copyFrom function of the paged vector to combine the two paged vectors by copying the content of the second paged vector to the first paged vector
-    nautilus::invoke(
-        +[](Interface::PagedVector* vector1, const Interface::PagedVector* vector2) -> void { vector1->copyFrom(*vector2); },
-        memArea1,
-        memArea2);
-}
-    // minh ans idee:
-    // sortedPagedVector.emplace_back(std::make_unique<Nautilus::Interface::PagedVector>());
+        /// Calling the copyFrom function of the paged vector to combine the two paged vectors by copying the content of the second paged vector to the first paged vector
+        nautilus::invoke(
+            +[](Interface::PagedVector* vector1, const Interface::PagedVector* vector2) -> void { vector1->copyFrom(*vector2); },
+            memArea1,
+            memArea2);
+    }
+
     Interface::PagedVectorRef
     SortFunction::lower(const nautilus::val<SortState*> sortState, PipelineMemoryProvider& pipelineMemoryProvider)
     {
@@ -99,8 +102,8 @@ void SortFunction::combine(const nautilus::val<SortState*> sortState1, const nau
             sortState);
     }
 
-size_t SortFunction::getSizeOfStateInBytes() const
-{
-    return sizeof(Interface::PagedVector);
-}
+    size_t SortFunction::getSizeOfStateInBytes() const
+    {
+        return sizeof(Interface::PagedVector);
+    }
 }
