@@ -68,29 +68,10 @@ void SortFunction::combine(const nautilus::val<SortState*> sortState1, const nau
             },
             pagedVectorPtr);
         /// TODO: implement sort logic
-        /////insertion sort: no recursion, but not efficient
-        // for (nautilus::val<uint64_t> i = 1; 1 < numberOfEntries; ++1){
-        // 	//read the record, get value
-        // 	auto keyRecord = pagedVectorRef.readRecord(i, allFieldNames);
-        //
-        // 	//todo: inputFunction might not work
-        // 	const auto keyValue = inputFunction.execute(keyRecord, pipelineMemoryProvider.arena);
-        // 	nautilus::val<int64_t> j= i - 1;
-        //
-        // 	while (j >= 0) {
-        // 		auto currentRecord = pagedVectorRef.readRecord(j, allFieldNames);
-        // 		auto currentValue = inputFunction.execute(currentRecord, pipelineMemoryProvider.arena);
-        // 		if (currentValue <= keyValue) {
-        // 			break;
-        // 		// until this point equal logic to: while (j > 0 && arrlj] > key)
-        //
-        // 		pagedVectorRef.writeRecord(currentRecord, j+1);
-        // 		j=j-1;
-        // 	pagedVectorRef.writeRecord (keyRecord, j+1);
-        // }
-        // return pagedVectorRef;
-    return sortedPagedVectorRef;
-}
+
+
+        return pagedVectorRef;
+    }
 
     
     void SortFunction::reset(const nautilus::val<SortState*> sortState, PipelineMemoryProvider&)
