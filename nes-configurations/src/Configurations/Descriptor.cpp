@@ -99,10 +99,6 @@ SerializableVariantDescriptor descriptorConfigTypeToProto(const NES::Configurati
             {
                 protoVar.mutable_sort_fields_list()->CopyFrom(arg);
             }
-            else if constexpr (std::is_same_v<U, NES::SortField>)
-            {
-                protoVar.mutable_sort_field()->CopyFrom(arg);
-            }
             else
             {
                 static_assert(!std::is_same_v<U, U>, "Unsupported type in SourceDescriptorConfigTypeToProto"); /// is_same_v for logging T
@@ -142,8 +138,6 @@ Configurations::DescriptorConfig::ConfigType protoToDescriptorConfigType(const S
             return protoVar.aggregation_function_list();
         case SerializableVariantDescriptor::kWindowInfos:
             return protoVar.window_infos();
-        case SerializableVariantDescriptor::kSortField:
-            return protoVar.sort_field();
         case SerializableVariantDescriptor::kSortFieldsList:
             return protoVar.sort_fields_list();
         default:

@@ -262,7 +262,7 @@ SerializableOperator WindowedSortLogicalOperator::serialize() const
     for (const auto& [fieldAccessFunction, ascending] : getSortFieldsAndDirections())
     {
         SortField* sortFieldProto = sortFieldsList.add_sort_fields();
-        *sortFieldProto->mutable_sort_field() = *fieldAccessFunction.serialize();
+        *sortFieldProto->mutable_sort_field() = fieldAccessFunction.serialize();
         sortFieldProto->set_ascending(ascending);
     }
     (*serializableOperator.mutable_config())[ConfigParameters::SORT_FIELDS] = Configurations::descriptorConfigTypeToProto(sortFieldsList);
@@ -313,10 +313,10 @@ LogicalOperatorGeneratedRegistrar::RegisterWindowedSortLogicalOperator(LogicalOp
     std::vector<std::pair<FieldAccessLogicalFunction, bool>> sortFieldsAndDirections;
     for (const auto& field : sortFields)
     {
-        auto function = FunctionSerializationUtil::deserializeFunction(field);
+        auto function = FunctionSerializationUtil::deserializeFunction(field.sort_field());
         if (auto fieldAccess = function.tryGet<FieldAccessLogicalFunction>())
         {
-            sortFieldsAndDirections.push_back({fieldAccess, field->ascending()});
+            sortFieldsAndDirections.push_back({fieldAccess.value(), field.ascending()});
         }
         else
         {
