@@ -17,6 +17,7 @@
 #include <unordered_set>
 #include <utility>
 #include <vector>
+
 #include <Configurations/Descriptor.hpp>
 #include <Functions/ConstantValueLogicalFunction.hpp>
 #include <Functions/FieldAccessLogicalFunction.hpp>
@@ -43,6 +44,7 @@
 #include <WindowTypes/Types/TimeBasedWindowType.hpp>
 #include <WindowTypes/Types/WindowType.hpp>
 #include <ErrorHandling.hpp>
+#include <Operators/Windows/WindowedSortLogicalOperator.hpp>
 
 namespace NES
 {
@@ -240,6 +242,6 @@ LogicalPlan LogicalPlanBuilder::addWindowSort(
     }
 
     auto inputSchema = queryPlan.rootOperators[0].getOutputSchema();
-    return promoteOperatorToRoot(queryPlan, WindowSortLogicalOperator(std::move(sortFieldsAndDirections), windowType));
+    return promoteOperatorToRoot(queryPlan, WindowedSortLogicalOperator(std::move(sortFieldsAndDirections), windowType));
 }
 }
