@@ -71,12 +71,12 @@ void SortOperatorHandler::triggerSlices(const std::map<WindowInfoAndSequenceNumb
             tupleBuffer.setSequenceNumber(SequenceNumber(sequenceData.sequenceNumber));
             tupleBuffer.setChunkNumber(ChunkNumber(sequenceData.chunkNumber));
             tupleBuffer.setLastChunk(sequenceData.lastChunk);
-            tupleBuffer.setWatermark(windowInfo.windowStart);
+            tupleBuffer.setWatermark(windowInfo.windowInfo.windowStart);
             tupleBuffer.setNumberOfTuples(totalNumberOfTuples);
 
             auto* bufferMemory = tupleBuffer.getBuffer<EmittedSortWindowTrigger>();
             bufferMemory->sliceEnd = slice->getSliceEnd();
-            bufferMemory->windowInfo = windowInfo;
+            bufferMemory->windowInfo = windowInfo.windowInfo;
 
             pipelineCtx->emitBuffer(tupleBuffer);
 
