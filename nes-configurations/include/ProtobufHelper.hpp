@@ -44,6 +44,12 @@ inline std::ostream& operator<<(std::ostream& os, const SerializableFunction& fu
     return os;
 }
 
+inline std::ostream& operator<<(std::ostream& os, const SortFieldsList& list)
+{
+    os << list.DebugString();
+    return os;
+}
+
 inline bool operator==(const FunctionList& lhs, const FunctionList& rhs)
 {
     /// Compare by serializing to string.
