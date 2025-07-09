@@ -117,6 +117,8 @@ LogicalOperator WindowedSortLogicalOperator::withInferredSchema(std::vector<Sche
     copy.windowType->inferStamp(firstSchema);
     copy.inputSchema = firstSchema;
     copy.outputSchema = Schema{copy.outputSchema.memoryLayoutType};
+    // propagate input schema to output schema
+    copy.outputSchema.appendFieldsFromOtherSchema(firstSchema);
 
     if (auto* timeWindow = dynamic_cast<Windowing::TimeBasedWindowType*>(getWindowType().get()))
     {

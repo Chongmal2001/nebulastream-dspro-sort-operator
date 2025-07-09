@@ -1,38 +1,34 @@
-//
-// Created by isi on 14.06.2025.
-//
-
-#ifndef NES_SORTBUILDPHYSICALOPERATOR_HPP
-#define NES_SORTBUILDPHYSICALOPERATOR_HPP
-
-#endif //NES_SORTBUILDPHYSICALOPERATOR_HPP
 
 #pragma once
 
 #include <cstdint>
 #include <memory>
-#include <Sort/WindowSort.hpp>
+#include <Functions/PhysicalFunction.hpp>
+#include <WindowProbePhysicalOperator.hpp>
+#include <Nautilus/Interface/MemoryProvider/TupleBufferMemoryProvider.hpp>
 #include <Nautilus/Interface/RecordBuffer.hpp>
+#include <Nautilus/Interface/Record.hpp>
 #include <Runtime/Execution/OperatorHandler.hpp>
 #include <Windowing/WindowMetaData.hpp>
-#include <WindowProbePhysicalOperator.hpp>
 
 namespace NES
 {
+using namespace Interface::MemoryProvider;
 
-class SortProbePhysicalOperator final : public WindowSort, public WindowProbePhysicalOperator
+class SortProbePhysicalOperator final : public WindowProbePhysicalOperator
 {
 public:
     SortProbePhysicalOperator(
-        const std::shared_ptr<WindowSort>& windowSortOperator,
         OperatorHandlerId operatorHandlerId,
+        std::vector<std::pair<Nautilus::Record::RecordFieldIdentifier, nautilus::val<bool>>> sortFieldsAndDirections,
         WindowMetaData windowMetaData,
-        std::shared_ptr<Nautilus::Interface::MemoryProvider::TupleBufferMemoryProvider> memProviderPagedVector);
-    SortProbePhysicalOperator(const SortProbePhysicalOperator& other);
+        std::shared_ptr<TupleBufferMemoryProvider> memoryProvider);
+
     void open(ExecutionContext& executionCtx, RecordBuffer& recordBuffer) const override;
 
-private:
-    std::shared_ptr<Nautilus::Interface::MemoryProvider::TupleBufferMemoryProvider> memProviderPagedVector;
-};
+protected:
+    std::vector<std::pair<Nautilus::Record::RecordFieldIdentifier, nautilus::val<bool>>> sortFieldsAndDirections;
+    std::shared_ptr<TupleBufferMemoryProvider> memoryProvider;
 
+};
 }

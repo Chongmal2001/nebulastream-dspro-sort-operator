@@ -19,13 +19,9 @@
     namespace NES
 {
     SortFunction::SortFunction(
-        DataType inputType,
-        DataType resultType,
-        Nautilus::Record::RecordFieldIdentifier resultFieldIdentifier,
+        std::vector<std::pair<Record::RecordFieldIdentifier, nautilus::val<bool>>> sortFieldsAndDirections,
         std::shared_ptr<Nautilus::Interface::MemoryProvider::TupleBufferMemoryProvider> memProviderPagedVector)
-        : inputType(std::move(inputType))
-        , resultType(std::move(resultType))
-        , resultFieldIdentifier(std::move(resultFieldIdentifier))
+        : sortFieldsAndDirections(std::move(sortFieldsAndDirections))
         , memProviderPagedVector(std::move(memProviderPagedVector))
     {
     }
@@ -106,4 +102,4 @@
     {
         return sizeof(Interface::PagedVector);
     }
-}
+    }

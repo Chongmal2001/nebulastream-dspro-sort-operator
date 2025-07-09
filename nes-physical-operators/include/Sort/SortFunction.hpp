@@ -22,9 +22,7 @@ class SortFunction
 {
 public:
     SortFunction(
-        DataType inputType,
-        DataType resultType,
-        Nautilus::Record::RecordFieldIdentifier resultFieldIdentifier,
+        std::vector<std::pair<Record::RecordFieldIdentifier, nautilus::val<bool>>> sortFieldsAndDirections,
         std::shared_ptr<Nautilus::Interface::MemoryProvider::TupleBufferMemoryProvider> memProviderPagedVector);
     
     /// Adds the incoming record to the existing aggregation state
@@ -39,7 +37,7 @@ public:
 
     /// Returns the aggregation state as a nautilus record. The record will contain the aggregation state in the field specified by resultFieldIdentifier
     /// It will NOT contain any other metadata fields, e.g., window start and end fields
-    Nautilus::Interface::PagedVectorRef lower(nautilus::val<SortState*> sortState, PipelineMemoryProvider& pipelineMemoryProvider);
+    Nautilus::Interface::PagedVectorRef lower(Nautilus::Interface::PagedVectorRef* pagedVector, PipelineMemoryProvider& pipelineMemoryProvider);
 
     /// Resets the aggregation state to its initial state. For a sum, this would be 0, for a min aggregation, this would be the maximum possible value, etc.
     void reset(nautilus::val<SortState*> sortState, PipelineMemoryProvider& pipelineMemoryProvider);
@@ -53,9 +51,8 @@ public:
     ~SortFunction();
 
 protected:
-    DataType inputType;
-    DataType resultType;
-    const Nautilus::Record::RecordFieldIdentifier resultFieldIdentifier;
+
+    const std::vector<std::pair<Nautilus::Record::RecordFieldIdentifier, nautilus::val<bool>>> sortFieldsAndDirections;
 
 private:
     std::shared_ptr<Nautilus::Interface::MemoryProvider::TupleBufferMemoryProvider> memProviderPagedVector;
