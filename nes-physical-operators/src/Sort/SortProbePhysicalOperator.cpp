@@ -123,7 +123,7 @@ namespace NES
         std::vector<std::pair<Nautilus::Record::RecordFieldIdentifier, nautilus::val<bool>>> sortFieldsAndDirections,
         WindowMetaData windowMetaData,
         std::shared_ptr<TupleBufferMemoryProvider> memoryProvider)
-        : WindowProbePhysicalOperator(operatorHandlerId, WindowMetaData(std::move(windowMetaData))
+        : WindowProbePhysicalOperator(operatorHandlerId, WindowMetaData(std::move(windowMetaData)))
         , sortFieldsAndDirections(std::move(sortFieldsAndDirections))
         , memoryProvider(std::move(memoryProvider))
 

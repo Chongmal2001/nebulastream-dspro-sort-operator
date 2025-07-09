@@ -25,6 +25,7 @@ public:
         std::shared_ptr<TupleBufferMemoryProvider> memoryProvider);
 
     void open(ExecutionContext& executionCtx, RecordBuffer& recordBuffer) const override;
+    SortProbePhysicalOperator(const SortProbePhysicalOperator& other);
 
 protected:
     std::vector<std::pair<Nautilus::Record::RecordFieldIdentifier, nautilus::val<bool>>> sortFieldsAndDirections;

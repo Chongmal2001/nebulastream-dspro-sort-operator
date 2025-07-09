@@ -25,8 +25,8 @@ SortSlice::SortSlice(const SliceStart sliceStart, const SliceEnd sliceEnd, const
 uint64_t SortSlice::getNumberOfTuples() const
 {
     return std::accumulate(
-        leftPagedVectors.begin(),
-        leftPagedVectors.end(),
+        pagedVectors.begin(),
+        pagedVectors.end(),
         0,
         [](uint64_t sum, const auto& pagedVector) { return sum + pagedVector->getTotalNumberOfEntries(); });
 }
@@ -55,7 +55,4 @@ void SortSlice::combinePagedVectors()
     }
 
 }
-}
-
-
 }
