@@ -73,7 +73,7 @@ inline bool operator==(const SortField& lhs, const SortField& rhs)
     return lhs.SerializeAsString() == rhs.SerializeAsString();
 }
 
-inline bool operator==(Const SortFieldsList& lhs, const SortFieldsList& rhs)
+inline bool operator==(const SortFieldsList& lhs, const SortFieldsList& rhs)
 {
     return lhs.SerializeAsString() == rhs.SerializeAsString();
 }

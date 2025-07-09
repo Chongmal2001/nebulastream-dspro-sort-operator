@@ -5,6 +5,7 @@
 #ifndef NES_SORTBUILDPHYSICALOPERATOR_HPP
 #define NES_SORTBUILDPHYSICALOPERATOR_HPP
 
+
 #endif //NES_SORTBUILDPHYSICALOPERATOR_HPP
 
 #pragma once
@@ -14,11 +15,12 @@
 #include <memory>
 #include <vector>
 #include <Identifiers/Identifiers.hpp>
-#include <Nautilus/Interface/HashMap/HashMap.hpp>
 #include <Runtime/Execution/OperatorHandler.hpp>
 #include <SliceStore/Slice.hpp>
 #include <SliceStore/WindowSlicesStoreInterface.hpp>
 #include <WindowBasedOperatorHandler.hpp>
+#include <Nautilus/Interface/MemoryProvider/TupleBufferMemoryProvider.hpp>
+#include <Sort/SortSlice.hpp>
 
 namespace NES
 {

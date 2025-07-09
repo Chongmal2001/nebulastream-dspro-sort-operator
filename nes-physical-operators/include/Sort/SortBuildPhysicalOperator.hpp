@@ -44,5 +44,6 @@ namespace NES
                 SortBuildPhysicalOperator(const SortBuildPhysicalOperator& other) = default;
 
                 void execute(ExecutionContext& executionCtx, Record& record) const override;
+                std::shared_ptr<Interface::MemoryProvider::TupleBufferMemoryProvider> memoryProvider;
             };
         }

@@ -34,7 +34,8 @@ SortBuildPhysicalOperator::SortBuildPhysicalOperator(
     OperatorHandlerId operatorHandlerId,
     std::unique_ptr<TimeFunction> timeFunction,
     std::shared_ptr<Interface::MemoryProvider::TupleBufferMemoryProvider> memoryProvider)
-    : WindowBuildPhysicalOperator(operatorHandlerId, std::move(timeFunction), std::move(memoryProvider))
+    : WindowBuildPhysicalOperator(operatorHandlerId, std::move(timeFunction)),
+    memoryProvider(std::move(memoryProvider))
 {
 }
 
