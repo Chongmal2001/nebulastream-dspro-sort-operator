@@ -37,7 +37,7 @@ public:
 
     /// Returns the aggregation state as a nautilus record. The record will contain the aggregation state in the field specified by resultFieldIdentifier
     /// It will NOT contain any other metadata fields, e.g., window start and end fields
-    Nautilus::Interface::PagedVectorRef lower(Nautilus::Interface::PagedVectorRef* pagedVector, PipelineMemoryProvider& pipelineMemoryProvider);
+    Nautilus::Interface::PagedVectorRef lower(const Nautilus::Interface::PagedVectorRef* pagedVector, PipelineMemoryProvider& pipelineMemoryProvider);
 
     /// Resets the aggregation state to its initial state. For a sum, this would be 0, for a min aggregation, this would be the maximum possible value, etc.
     void reset(nautilus::val<SortState*> sortState, PipelineMemoryProvider& pipelineMemoryProvider);

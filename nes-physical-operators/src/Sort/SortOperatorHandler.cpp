@@ -58,10 +58,10 @@ void SortOperatorHandler::triggerSlices(const std::map<WindowInfoAndSequenceNumb
             const bool isLastChunk = chunkNumber == allSlices.size();
             const SequenceData sequenceData{windowInfo.sequenceNumber, ChunkNumber(chunkNumber), isLastChunk};
 
-            auto& sortSlice = dynamic_cast<SortSlice&>(slice);
-            sortSlice.combinePagedVectors();
+            auto* sortSlicePtr = dynamic_cast<SortSlice*>(slice.get());
+            sortSlicePtr->combinePagedVectors();
 
-            const auto totalNumberOfTuples = sortSlice.getNumberOfTuples();
+            const auto totalNumberOfTuples = sortSlicePtr->getNumberOfTuples();
 
             auto tupleBuffer = pipelineCtx->getBufferManager()->getBufferBlocking();
 
@@ -75,7 +75,7 @@ void SortOperatorHandler::triggerSlices(const std::map<WindowInfoAndSequenceNumb
             tupleBuffer.setNumberOfTuples(totalNumberOfTuples);
 
             auto* bufferMemory = tupleBuffer.getBuffer<EmittedSortWindowTrigger>();
-            bufferMemory->sliceEnd = slice->getSliceEnd();
+            bufferMemory->sliceEnd = sortSlicePtr->getSliceEnd();
             bufferMemory->windowInfo = windowInfo.windowInfo;
 
             pipelineCtx->emitBuffer(tupleBuffer);
