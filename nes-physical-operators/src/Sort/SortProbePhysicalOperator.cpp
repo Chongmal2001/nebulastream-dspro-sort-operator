@@ -103,7 +103,7 @@ namespace NES
 
         SortFunction sortFunction = SortFunction(sortFieldsAndDirections, memoryProvider);
         /// perform sort operation on complete dataset, return PagedVectorRef containing sorted records
-        const Interface::PagedVectorRef outputRecords = sortFunction.lower(&pagedVector, executionCtx.pipelineMemoryProvider);
+        const Interface::PagedVectorRef outputRecords = sortFunction.lower(&pagedVector); //, executionCtx.pipelineMemoryProvider);
         /// iterate over all records in sorted pagedVector, send downstream via executeChild()
         const auto allFieldNames = memoryProvider->getMemoryLayout()->getSchema().getFieldNames(); // include all field names in output record
         for (auto it = outputRecords.begin(allFieldNames); it != outputRecords.end(allFieldNames); ++it){

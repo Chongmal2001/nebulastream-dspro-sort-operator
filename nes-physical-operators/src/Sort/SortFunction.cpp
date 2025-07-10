@@ -52,7 +52,7 @@
     }
 
     Interface::PagedVectorRef
-    SortFunction::lower(const Nautilus::Interface::PagedVectorRef* pagedVector, PipelineMemoryProvider& pipelineMemoryProvider)
+    SortFunction::lower(const Nautilus::Interface::PagedVectorRef* pagedVector) //, PipelineMemoryProvider& pipelineMemoryProvider)
     {
         return *pagedVector;
     }
