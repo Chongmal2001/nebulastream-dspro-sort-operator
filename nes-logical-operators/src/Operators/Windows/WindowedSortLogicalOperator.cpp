@@ -47,7 +47,7 @@ std::string_view WindowedSortLogicalOperator::getName() const noexcept
 {
     return NAME;
 }
-std::vector<std::pair<FieldAccessLogicalFunction, bool>> getSortFieldsAndDirections() const
+std::vector<std::pair<FieldAccessLogicalFunction, bool>> WindowedSortLogicalOperator::getSortFieldsAndDirections() const
 {
     return sortFieldsAndDirections;
 }
