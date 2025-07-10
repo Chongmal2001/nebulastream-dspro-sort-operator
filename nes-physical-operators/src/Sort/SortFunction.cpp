@@ -87,4 +87,7 @@
     {
         return sizeof(Interface::PagedVector);
     }
+
+    SortFunction::~SortFunction() = default;
     }
+
