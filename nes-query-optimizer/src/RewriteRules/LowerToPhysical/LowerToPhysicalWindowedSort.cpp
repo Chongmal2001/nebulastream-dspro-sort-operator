@@ -6,7 +6,6 @@
 #include <numeric>
 #include <utility>
 #include <vector>
-#include <Sort/WindowSort.hpp>
 #include <Sort/SortBuildPhysicalOperator.hpp>
 #include <Sort/SortProbePhysicalOperator.hpp>
 #include <Sort/SortFunction.hpp>
