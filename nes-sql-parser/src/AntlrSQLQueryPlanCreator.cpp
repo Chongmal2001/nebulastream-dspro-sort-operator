@@ -928,7 +928,7 @@ void AntlrSQLQueryPlanCreator::enterQueryOrganization(AntlrSQLParser::QueryOrgan
     AntlrSQLHelper helper = helpers.top();
     helper.isOrderBy = true;
     poppush(helper);
-    AntlrSQLQueryPlanCreator::enterQueryOrganization(context);
+    AntlrSQLBaseListener::enterQueryOrganization(context);
 
 }
 
@@ -937,7 +937,7 @@ void AntlrSQLQueryPlanCreator::exitQueryOrganization(AntlrSQLParser::QueryOrgani
     AntlrSQLHelper helper = helpers.top();
     helper.isOrderBy = false;
     poppush(helper);
-    AntlrSQLQueryPlanCreator::exitQueryOrganization(context);
+    AntlrSQLBaseListener::exitQueryOrganization(context);
 }
 
 void AntlrSQLQueryPlanCreator::exitSortItem(AntlrSQLParser::SortItemContext* context)
@@ -948,7 +948,7 @@ void AntlrSQLQueryPlanCreator::exitSortItem(AntlrSQLParser::SortItemContext* con
         bool ascending = context->DESC() == nullptr; // default ASC if DESC not present
         helper.orderByFields.emplace_back(std::pair(FieldAccessLogicalFunction(fieldName), ascending));
         poppush(helper);
-        AntlrSQLQueryPlanCreator::exitSortItem(context);
+        AntlrSQLBaseListener::exitSortItem(context);
     }
 }
 }
