@@ -82,16 +82,6 @@ static std::unique_ptr<TimeFunction> getTimeFunction(const WindowedSortLogicalOp
     }
 }
 
-static std::shared_ptr<SortFunction>
-initializeSortFunction(const WindowedSortLogicalOperator& logicalOperator, const std::vector<std::pair<Record::RecordFieldIdentifier, nautilus::val<bool>>>,const NES::Configurations::QueryOptimizerConfiguration&)
-{
-    auto layout = std::make_shared<Memory::MemoryLayouts::ColumnLayout>(
-        NES::Configurations::DEFAULT_PAGED_VECTOR_SIZE, logicalOperator.getInputSchemas()[0]);
-    auto memoryProvider = std::make_unique<ColumnTupleBufferMemoryProvider>(layout);
-
-    std::shared_ptr<SortFunction> sortFunction();
-    return sortFunction;
-}
 
 RewriteRuleResultSubgraph LowerToPhysicalWindowedSort::apply(LogicalOperator logicalOperator)
 {
@@ -110,17 +100,20 @@ RewriteRuleResultSubgraph LowerToPhysicalWindowedSort::apply(LogicalOperator log
     auto* windowType = dynamic_cast<Windowing::TimeBasedWindowType*>(sortOperator.getWindowType().get());
     /// get sort fields and directions from logical operator, converted into nautilus datatypes
     auto sortFieldsAndDirections = getSortFieldsAndDirections(sortOperator);
-    /// initialize sort function
 
+    /// setup shared memory provider for build, probe and operator handler
+    auto layout = std::make_shared<Memory::MemoryLayouts::ColumnLayout>(
+        NES::Configurations::DEFAULT_PAGED_VECTOR_SIZE, logicalOperator.getInputSchemas()[0]);
+    auto memoryProvider = std::make_shared<ColumnTupleBufferMemoryProvider>(layout);
 
     const auto windowMetaData = WindowMetaData{sortOperator.getWindowStartFieldName(), sortOperator.getWindowEndFieldName()};
     auto sliceAndWindowStore = std::make_unique<DefaultTimeBasedSliceStore>(
         windowType->getSize().getTime(), windowType->getSlide().getTime(), inputOriginIds.size());
 
     /// initialize handler, build and probe
-    auto handler = std::make_shared<SortOperatorHandler>(inputOriginIds, outputOriginId, std::move(sliceAndWindowStore));
-    auto build = SortBuildPhysicalOperator(handlerId, std::move(timeFunction), keyFunctions, windowAggregation);
-    auto probe = SortProbePhysicalOperator(windowAggregation, handlerId, windowMetaData);
+    auto handler = std::make_shared<SortOperatorHandler>(inputOriginIds, outputOriginId, std::move(sliceAndWindowStore), memoryProvider);
+    auto build = SortBuildPhysicalOperator(handlerId, std::move(timeFunction), memoryProvider);
+    auto probe = SortProbePhysicalOperator(handlerId, std::move(sortFieldsAndDirections), windowMetaData, memoryProvider);
 
     auto buildWrapper = std::make_shared<PhysicalOperatorWrapper>(
         build, inputSchema, outputSchema, handlerId, handler, PhysicalOperatorWrapper::PipelineLocation::EMIT);
