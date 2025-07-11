@@ -145,8 +145,7 @@ struct PipelineMemoryProvider
     {
     }
 
-    ArenaRef
-    arena;
+    ArenaRef arena;
     nautilus::val<Memory::AbstractBufferProvider*> bufferProvider;
 };
 
