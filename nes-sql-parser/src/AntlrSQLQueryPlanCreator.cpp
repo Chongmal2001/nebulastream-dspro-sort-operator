@@ -935,6 +935,7 @@ void AntlrSQLQueryPlanCreator::enterQueryOrganization(AntlrSQLParser::QueryOrgan
 
 void AntlrSQLQueryPlanCreator::exitQueryOrganization(AntlrSQLParser::QueryOrganizationContext* context)
 {
+    //if no groupby,orderby than return instead of error
     if (helpers.empty()) return;
     AntlrSQLHelper helper = helpers.top();
     helper.isOrderBy = false;
@@ -944,7 +945,7 @@ void AntlrSQLQueryPlanCreator::exitQueryOrganization(AntlrSQLParser::QueryOrgani
 
 void AntlrSQLQueryPlanCreator::exitSortItem(AntlrSQLParser::SortItemContext* context)
 {
-    if (helpers.empty()) return;
+    // if (helpers.empty()) return;
     AntlrSQLHelper helper = helpers.top();
     if (helper.isOrderBy) {
         std::string fieldName = context->expression()->getText();
