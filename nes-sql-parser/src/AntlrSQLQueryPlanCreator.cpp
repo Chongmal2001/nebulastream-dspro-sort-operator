@@ -467,6 +467,10 @@ void AntlrSQLQueryPlanCreator::exitPrimaryQuery(AntlrSQLParser::PrimaryQueryCont
             queryPlan = LogicalPlanBuilder::addSelection(*havingExpr, queryPlan);
         }
     }
+    /// Handle ORDER BY after aggregations
+    if (!helper.orderByFields.empty()){
+        queryPlan = LogicalPlanBuilder::addWindowSort(queryPlan, helper.windowType, helper.orderByFields);
+    }
     helpers.pop();
     if (helpers.empty() || helper.isSetOperation)
     {
@@ -837,10 +841,6 @@ void AntlrSQLQueryPlanCreator::exitFunctionCall(AntlrSQLParser::FunctionCallCont
             parentHelper.windowAggs.push_back(
                 MedianAggregationLogicalFunction::create(helper.functionBuilder.back().get<FieldAccessLogicalFunction>()));
             break;
-        case AntlrSQLLexer::SORT:
-            parentHelper.windowAggs.push_back(
-                CountAggregationLogicalFunction::create(helper.functionBuilder.back().get<FieldAccessLogicalFunction>()));
-            break;
         default:
             /// Check if the function is a constructor for a datatype
             if (const auto dataType = DataTypeProvider::tryProvideDataType(funcName); dataType.has_value())
@@ -921,5 +921,37 @@ void AntlrSQLQueryPlanCreator::exitAggregationClause(AntlrSQLParser::Aggregation
     helper.isGroupBy = false;
     poppush(helper);
     AntlrSQLBaseListener::exitAggregationClause(context);
+}
+/// enter/exit methods for ORDER BY
+void AntlrSQLQueryPlanCreator::enterQueryOrganization(AntlrSQLParser::QueryOrganizationContext* context)
+{
+    if (helpers.empty()) return;
+    AntlrSQLHelper helper = helpers.top();
+    helper.isOrderBy = true;
+    poppush(helper);
+    AntlrSQLBaseListener::enterQueryOrganization(context);
+
+}
+
+void AntlrSQLQueryPlanCreator::exitQueryOrganization(AntlrSQLParser::QueryOrganizationContext* context)
+{
+    if (helpers.empty()) return;
+    AntlrSQLHelper helper = helpers.top();
+    helper.isOrderBy = false;
+    poppush(helper);
+    AntlrSQLBaseListener::exitQueryOrganization(context);
+}
+
+void AntlrSQLQueryPlanCreator::exitSortItem(AntlrSQLParser::SortItemContext* context)
+{
+    if (helpers.empty()) return;
+    AntlrSQLHelper helper = helpers.top();
+    if (helper.isOrderBy) {
+        std::string fieldName = context->expression()->getText();
+        bool ascending = context->DESC() == nullptr; // default ASC if DESC not present
+        helper.orderByFields.emplace_back(std::pair(FieldAccessLogicalFunction(fieldName), ascending));
+        poppush(helper);
+        AntlrSQLBaseListener::exitSortItem(context);
+    }
 }
 }

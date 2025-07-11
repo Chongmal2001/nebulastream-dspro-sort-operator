@@ -60,6 +60,10 @@ public:
     void enterJoinCriteria(AntlrSQLParser::JoinCriteriaContext* context) override;
     void enterJoinType(AntlrSQLParser::JoinTypeContext* context) override;
     void exitJoinType(AntlrSQLParser::JoinTypeContext* context) override;
+    /// handle ORDER BY
+    void enterQueryOrganization(AntlrSQLParser::QueryOrganizationContext* context) override;
+    void exitQueryOrganization(AntlrSQLParser::QueryOrganizationContext* context) override;
+    void exitSortItem(AntlrSQLParser::SortItemContext* context) override;
 
     /// enter or exit functions (no pairs)
     void enterSinkClause(AntlrSQLParser::SinkClauseContext* context) override;
