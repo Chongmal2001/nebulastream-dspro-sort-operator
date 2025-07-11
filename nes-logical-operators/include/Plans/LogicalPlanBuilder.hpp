@@ -60,6 +60,11 @@ public:
         std::vector<std::shared_ptr<WindowAggregationLogicalFunction>> windowAggs,
         std::vector<FieldAccessLogicalFunction> onKeys);
 
+    static LogicalPlan addWindowSort(
+        LogicalPlan queryPlan,
+        const std::shared_ptr<Windowing::WindowType>& windowType,
+        std::vector<std::pair<FieldAccessLogicalFunction, bool>> sortFieldsAndDirections);
+
     /// @brief UnionOperator to combine two query plans
     /// @param leftLogicalPlan the left query plan to combine by the union
     /// @param rightLogicalPlan the right query plan to combine by the union

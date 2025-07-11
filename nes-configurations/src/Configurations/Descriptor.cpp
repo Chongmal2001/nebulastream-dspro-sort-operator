@@ -138,6 +138,8 @@ Configurations::DescriptorConfig::ConfigType protoToDescriptorConfigType(const S
             return protoVar.aggregation_function_list();
         case SerializableVariantDescriptor::kWindowInfos:
             return protoVar.window_infos();
+        case SerializableVariantDescriptor::kSortFieldsList:
+            return protoVar.sort_fields_list();
         default:
             std::string protoVarAsJson;
             /// Log proto variable as json, in exception, if possible.
