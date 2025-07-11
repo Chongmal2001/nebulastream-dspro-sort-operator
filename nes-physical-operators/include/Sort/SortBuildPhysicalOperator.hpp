@@ -3,43 +3,47 @@
 //
 #pragma once
 
+/*
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+
+        https://www.apache.org/licenses/LICENSE-2.0
+
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+*/
+
+#pragma once
 
 #include <cstdint>
-#include <functional>
 #include <memory>
-#include <vector>
-#include <Aggregation/WindowAggregation.hpp>
-#include <Functions/PhysicalFunction.hpp>
-#include <Nautilus/Interface/HashMap/HashMap.hpp>
+#include <WindowBuildPhysicalOperator.hpp>
+#include <Nautilus/Interface/MemoryProvider/TupleBufferMemoryProvider.hpp>
+#include <Nautilus/Interface/Record.hpp>
 #include <Runtime/Execution/OperatorHandler.hpp>
 #include <Watermark/TimeFunction.hpp>
-#include <WindowBuildPhysicalOperator.hpp>
-
-#ifndef NES_SORTBUILDPHYSICALOPERATOR_HPP
-#define NES_SORTBUILDPHYSICALOPERATOR_HPP
-
-#endif //NES_SORTBUILDPHYSICALOPERATOR_HPP
-
-
 
 namespace NES
-{
+        {
 
-class SortBuildPhysicalOperator final : public WindowAggregation, public WindowBuildPhysicalOperator
-{
-public:
-    SortBuildPhysicalOperator(
-        OperatorHandlerId operatorHandlerId,
-        std::unique_ptr<TimeFunction> timeFunction,
-        std::vector<PhysicalFunction> keyFunctions,
-        const std::shared_ptr<WindowAggregation>& windowAggregationOperator);
-    void execute(ExecutionContext& ctx, Record& record) const override;
+            /// This class is the first phase of the join. For both streams (left and right), the tuples are stored in the
+            /// corresponding slice one after the other. Afterward, the second phase (NLJProbe) will start joining the tuples
+            /// via two nested loops.
+            class SortBuildPhysicalOperator final : public WindowBuildPhysicalOperator
+            {
+            public:
+                SortBuildPhysicalOperator(
+                    OperatorHandlerId operatorHandlerId,
+                    std::unique_ptr<TimeFunction> timeFunction,
+                    std::shared_ptr<Interface::MemoryProvider::TupleBufferMemoryProvider> memoryProvider);
 
-    /// Method that gets called, once an aggregation slice gets destroyed.
-    [[nodiscard]] std::function<void(const std::vector<std::unique_ptr<Interface::HashMap>>&)> getStateCleanupFunction() const;
+                SortBuildPhysicalOperator(const SortBuildPhysicalOperator& other) = default;
 
-private:
-    const std::vector<PhysicalFunction> keyFunctions;
-};
-
-}
+                void execute(ExecutionContext& executionCtx, Record& record) const override;
+                std::shared_ptr<Interface::MemoryProvider::TupleBufferMemoryProvider> memoryProvider;
+            };
+        }
