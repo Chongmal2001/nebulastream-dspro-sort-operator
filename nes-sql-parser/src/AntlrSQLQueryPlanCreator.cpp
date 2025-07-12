@@ -925,6 +925,7 @@ void AntlrSQLQueryPlanCreator::exitAggregationClause(AntlrSQLParser::Aggregation
 /// enter/exit methods for ORDER BY
 void AntlrSQLQueryPlanCreator::enterQueryOrganization(AntlrSQLParser::QueryOrganizationContext* context)
 {
+    if (helpers.empty()) return;
     AntlrSQLHelper helper = helpers.top();
     helper.isOrderBy = true;
     poppush(helper);
@@ -934,6 +935,8 @@ void AntlrSQLQueryPlanCreator::enterQueryOrganization(AntlrSQLParser::QueryOrgan
 
 void AntlrSQLQueryPlanCreator::exitQueryOrganization(AntlrSQLParser::QueryOrganizationContext* context)
 {
+    //if no groupby,orderby than return instead of error
+    if (helpers.empty()) return;
     AntlrSQLHelper helper = helpers.top();
     helper.isOrderBy = false;
     poppush(helper);
