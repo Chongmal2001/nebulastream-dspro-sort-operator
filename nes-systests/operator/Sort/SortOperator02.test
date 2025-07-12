@@ -37,14 +37,21 @@ INTO sinkStream
 SELECT COUNT(val) as val_out
 FROM streamCount
 WINDOW TUMBLING(ts, size 100 ms)
-# ORDER BY (val_out)
 INTO sinkCount
 ----
 100,200,3
 200,300,1
 
-
-
+#SELECT val as val_out
+#FROM streamCount
+#WINDOW TUMBLING(ts, size 100 ms)
+#ORDER BY (val_out) ASC
+#INTO sinkCount
+#----
+#100,200,0
+#100,200,1
+#100,200,2
+#200,300,-42
 
 
 
