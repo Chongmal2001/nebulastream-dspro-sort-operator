@@ -47,7 +47,7 @@ statement: query;
 query : queryTerm queryOrganization;
 
 queryOrganization:
-         (ORDER BY order+=sortItem (',' order+=sortItem)*)?
+         (ORDER BY order+=sortItem (',' order+=sortItem)* windowClause)?
          (LIMIT (ALL | limit=INTEGER_VALUE))?
          (OFFSET offset=INTEGER_VALUE)?
          ;
