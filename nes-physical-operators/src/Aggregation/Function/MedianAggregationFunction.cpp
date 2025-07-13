@@ -76,6 +76,24 @@ void MedianAggregationFunction::combine(
         memArea2);
 }
 
+// Interface::PagedVectorRef MedianAggregationFunction::lowerSort(
+//     const nautilus::val<AggregationState*> aggregationState, PipelineMemoryProvider& pipelineMemoryProvider)
+// {
+//     const auto pagedVectorPtr = static_cast<nautilus::val<Interface::PagedVector*>>(aggregationState);
+//     const Interface::PagedVectorRef pagedVectorRef(pagedVectorPtr, memProviderPagedVector, pipelineMemoryProvider.bufferProvider);
+//     const auto allFieldNames = memProviderPagedVector->getMemoryLayout()->getSchema().getFieldNames();
+//     const auto numberOfEntries = invoke(
+//         +[](const Interface::PagedVector* pagedVector)
+//         {
+//             const auto numberOfEntriesVal = pagedVector->getTotalNumberOfEntries();
+//             INVARIANT(numberOfEntriesVal > 0, "The number of entries in the paged vector must be greater than 0");
+//             return numberOfEntriesVal;
+//         },
+//         pagedVectorPtr);
+//
+//     return pagedVectorRef;
+// }
+
 Interface::PagedVectorRef MedianAggregationFunction::lowerSort(
     const nautilus::val<AggregationState*> aggregationState, PipelineMemoryProvider& pipelineMemoryProvider)
 {
@@ -90,9 +108,32 @@ Interface::PagedVectorRef MedianAggregationFunction::lowerSort(
             return numberOfEntriesVal;
         },
         pagedVectorPtr);
+    const auto endIt = pagedVectorRef.end(allFieldNames);
 
+
+    //insertion sort
+    for (auto it = pagedVectorRef.begin(allFieldNames); it != endIt; ++it)
+    {
+        auto i = it - pagedVectorRef.begin(allFieldNames);
+
+        auto keyRecord = pagedVectorRef.readRecord(i, allFieldNames);
+        const auto keyValue = inputFunction.execute(keyRecord, pipelineMemoryProvider.arena);
+        auto j= i - 1;
+        while (j >= 0) {
+            auto currentRecord = pagedVectorRef.readRecord(j, allFieldNames);
+            auto currentValue = inputFunction.execute(currentRecord, pipelineMemoryProvider.arena);
+            if (currentValue <= keyValue)
+            {
+                break;
+            }
+            // pagedVectorRef.writeRecord(currentRecord,  pipelineMemoryProvider.bufferProvider, j+1);
+            j=j-1;
+        }
+        // pagedVectorRef.writeRecord(keyRecord,  pipelineMemoryProvider.bufferProvider, j+1);
+    }
     return pagedVectorRef;
 }
+
 Nautilus::Record
 MedianAggregationFunction::lower(const nautilus::val<AggregationState*> aggregationState, PipelineMemoryProvider& pipelineMemoryProvider)
 {

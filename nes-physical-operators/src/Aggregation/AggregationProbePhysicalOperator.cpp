@@ -148,7 +148,6 @@ void AggregationProbePhysicalOperator::open(ExecutionContext& executionCtx, Reco
                     newOutputRecord.write(windowMetaData.windowStartFieldName, windowStart.convertToValue());
                     newOutputRecord.write(windowMetaData.windowEndFieldName, windowEnd.convertToValue());
                     executeChild(executionCtx, newOutputRecord);
-
                 }
                 continue;
             }
@@ -162,6 +161,8 @@ void AggregationProbePhysicalOperator::open(ExecutionContext& executionCtx, Reco
         outputRecord.write(windowMetaData.windowEndFieldName, windowEnd.convertToValue());
         executeChild(executionCtx, outputRecord);
     }
+
+
 
     /// As we are creating a new hash map for the probe operator, we have to reset/destroy the final hash map of the emitted aggregation window
     nautilus::invoke(
