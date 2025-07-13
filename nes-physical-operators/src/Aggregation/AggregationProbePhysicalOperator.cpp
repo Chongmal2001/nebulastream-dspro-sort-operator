@@ -143,16 +143,13 @@ void AggregationProbePhysicalOperator::open(ExecutionContext& executionCtx, Reco
                 for (auto candidateIt = sortedPagedVectorRef.begin(allFieldNames); candidateIt != endIt; ++candidateIt)
                 {
                     auto candidatePos = candidateIt - sortedPagedVectorRef.begin(allFieldNames);
-                    outputRecord = sortedPagedVectorRef.readRecord(candidatePos, allFieldNames);
-                    outputRecord.reassignFields(recordKey);
-                    outputRecord.write(windowMetaData.windowStartFieldName, windowStart.convertToValue());
-                    outputRecord.write(windowMetaData.windowEndFieldName, windowEnd.convertToValue());
-                    executeChild(executionCtx, outputRecord);
+                    auto newOutputRecord = sortedPagedVectorRef.readRecord(candidatePos, allFieldNames);
+                    newOutputRecord.reassignFields(recordKey);
+                    newOutputRecord.write(windowMetaData.windowStartFieldName, windowStart.convertToValue());
+                    newOutputRecord.write(windowMetaData.windowEndFieldName, windowEnd.convertToValue());
+                    executeChild(executionCtx, newOutputRecord);
+
                 }
-
-
-
-
                 continue;
             }
             outputRecord.reassignFields(aggFunction->lower(finalStatePtr, executionCtx.pipelineMemoryProvider));
