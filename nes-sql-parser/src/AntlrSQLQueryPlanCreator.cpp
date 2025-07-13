@@ -948,6 +948,11 @@ void AntlrSQLQueryPlanCreator::exitQueryOrganization(AntlrSQLParser::QueryOrgani
 
 void AntlrSQLQueryPlanCreator::exitSortItem(AntlrSQLParser::SortItemContext* context)
 {
+    std::cout << "exitSortItem" << std::endl;
+    if (helpers.empty()) {
+        std::cout << "helpers empty when sort item exit" << std::endl;
+        return;
+    }
     AntlrSQLHelper helper = helpers.top();
     if (helper.isOrderBy) {
         std::string fieldName = context->expression()->getText();
