@@ -51,6 +51,9 @@ queryOrganization:
          (LIMIT (ALL | limit=INTEGER_VALUE))?
          (OFFSET offset=INTEGER_VALUE)?
          ;
+orderByClause:
+            ORDER BY order+=sortItem (',' order+=sortItem)* windowClause
+         ;
 
 queryTerm: queryPrimary #primaryQuery
          |  left=queryTerm setoperator=UNION right=queryTerm  #setOperation
@@ -64,7 +67,7 @@ queryPrimary
     | '(' query ')'                                                         #subquery
     ;
 /// new layout to be closer to traditional SQL
-querySpecification: selectClause fromClause whereClause? windowedAggregationClause? havingClause? sinkClause?;
+querySpecification: selectClause fromClause whereClause? windowedAggregationClause? havingClause? orderByClause? sinkClause?;
 
 
 fromClause: FROM relation (',' relation)*;
@@ -100,7 +103,7 @@ functionTable
 
 fromStatement: fromClause fromStatementBody+;
 
-fromStatementBody: selectClause whereClause? aggregationClause?;
+fromStatementBody: selectClause whereClause? aggregationClause? orderByClause?;
 
 selectClause : SELECT (hints+=hint)* namedExpressionSeq;
 
@@ -249,7 +252,7 @@ streamName: IDENTIFIER;
 fileFormat: CSV_FORMAT;
 
 sortItem
-    : expression ordering=(ASC | DESC)? (NULLS nullOrder=(LAST | FIRST))?
+    : identifier ordering=(ASC | DESC)? (NULLS nullOrder=(LAST | FIRST))?
     ;
 
 predicate

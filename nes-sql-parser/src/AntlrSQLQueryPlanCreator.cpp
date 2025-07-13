@@ -923,6 +923,7 @@ void AntlrSQLQueryPlanCreator::exitAggregationClause(AntlrSQLParser::Aggregation
     AntlrSQLBaseListener::exitAggregationClause(context);
 }
 /// enter/exit methods for ORDER BY
+/*
 void AntlrSQLQueryPlanCreator::enterQueryOrganization(AntlrSQLParser::QueryOrganizationContext* context)
 {
     if (helpers.empty()) return;
@@ -944,22 +945,17 @@ void AntlrSQLQueryPlanCreator::exitQueryOrganization(AntlrSQLParser::QueryOrgani
         poppush(helper);
         AntlrSQLBaseListener::exitQueryOrganization(context);
     }
-}
+}*/
 
 void AntlrSQLQueryPlanCreator::exitSortItem(AntlrSQLParser::SortItemContext* context)
 {
-    std::cout << "exitSortItem" << std::endl;
-    if (helpers.empty()) {
-        std::cout << "helpers empty when sort item exit" << std::endl;
-        return;
-    }
     AntlrSQLHelper helper = helpers.top();
-    if (helper.isOrderBy) {
-        std::string fieldName = context->expression()->getText();
-        bool ascending = context->DESC() == nullptr; // default ASC if DESC not present
-        helper.orderByFields.emplace_back(std::pair(FieldAccessLogicalFunction(fieldName), ascending));
-        poppush(helper);
-        AntlrSQLBaseListener::exitSortItem(context);
-    }
+    std::string fieldName = context->identifier()->getText();
+    bool ascending = context->DESC() == nullptr; // default ASC if DESC not present
+    std::cout << "Adding sort item: " << fieldName << " " << (ascending ? "ASC" : "DESC") << std::endl;
+    helper.orderByFields.emplace_back(std::pair(FieldAccessLogicalFunction(fieldName), ascending));
+    poppush(helper);
+    AntlrSQLBaseListener::exitSortItem(context);
+
 }
 }
