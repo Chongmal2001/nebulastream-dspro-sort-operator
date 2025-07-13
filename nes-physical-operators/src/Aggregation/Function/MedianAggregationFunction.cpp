@@ -16,6 +16,7 @@
 #include <cstdint>
 #include <memory>
 #include <utility>
+
 #include <Aggregation/Function/AggregationFunction.hpp>
 #include <Aggregation/Function/MedianAggregationFunction.hpp>
 #include <DataTypes/DataType.hpp>
@@ -29,6 +30,7 @@
 #include <ExecutionContext.hpp>
 #include <val.hpp>
 #include <val_ptr.hpp>
+#include <Nautilus/Interface/MemoryProvider/ColumnTupleBufferMemoryProvider.hpp>
 
 
 namespace NES
@@ -43,6 +45,10 @@ MedianAggregationFunction::MedianAggregationFunction(
     : AggregationFunction(std::move(inputType), std::move(resultType), std::move(inputFunction), std::move(resultFieldIdentifier))
     , memProviderPagedVector(std::move(memProviderPagedVector))
 {
+}
+std::shared_ptr<Nautilus::Interface::MemoryProvider::TupleBufferMemoryProvider> MedianAggregationFunction::getMemoryProviderPagedVector()
+{
+    return memProviderPagedVector;
 }
 
 void MedianAggregationFunction::lift(
@@ -70,6 +76,23 @@ void MedianAggregationFunction::combine(
         memArea2);
 }
 
+Interface::PagedVectorRef MedianAggregationFunction::lowerSort(
+    const nautilus::val<AggregationState*> aggregationState, PipelineMemoryProvider& pipelineMemoryProvider)
+{
+    const auto pagedVectorPtr = static_cast<nautilus::val<Interface::PagedVector*>>(aggregationState);
+    const Interface::PagedVectorRef pagedVectorRef(pagedVectorPtr, memProviderPagedVector, pipelineMemoryProvider.bufferProvider);
+    const auto allFieldNames = memProviderPagedVector->getMemoryLayout()->getSchema().getFieldNames();
+    const auto numberOfEntries = invoke(
+        +[](const Interface::PagedVector* pagedVector)
+        {
+            const auto numberOfEntriesVal = pagedVector->getTotalNumberOfEntries();
+            INVARIANT(numberOfEntriesVal > 0, "The number of entries in the paged vector must be greater than 0");
+            return numberOfEntriesVal;
+        },
+        pagedVectorPtr);
+
+    return pagedVectorRef;
+}
 Nautilus::Record
 MedianAggregationFunction::lower(const nautilus::val<AggregationState*> aggregationState, PipelineMemoryProvider& pipelineMemoryProvider)
 {

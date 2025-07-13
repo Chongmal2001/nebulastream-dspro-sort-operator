@@ -16,6 +16,7 @@
 
 #include <cstddef>
 #include <memory>
+
 #include <Aggregation/Function/AggregationFunction.hpp>
 #include <DataTypes/DataType.hpp>
 #include <Functions/PhysicalFunction.hpp>
@@ -23,6 +24,7 @@
 #include <Nautilus/Interface/Record.hpp>
 #include <Runtime/AbstractBufferProvider.hpp>
 #include <val_concepts.hpp>
+#include "Nautilus/Interface/PagedVector/PagedVectorRef.hpp"
 
 namespace NES
 {
@@ -36,6 +38,7 @@ public:
         PhysicalFunction inputFunction,
         Nautilus::Record::RecordFieldIdentifier resultFieldIdentifier,
         std::shared_ptr<Nautilus::Interface::MemoryProvider::TupleBufferMemoryProvider> memProviderPagedVector);
+    std::shared_ptr<Nautilus::Interface::MemoryProvider::TupleBufferMemoryProvider> getMemoryProviderPagedVector();
     void lift(
         const nautilus::val<AggregationState*>& aggregationState,
         PipelineMemoryProvider& pipelineMemoryProvider,
@@ -44,6 +47,7 @@ public:
         nautilus::val<AggregationState*> aggregationState1,
         nautilus::val<AggregationState*> aggregationState2,
         PipelineMemoryProvider& pipelineMemoryProvider) override;
+    Interface::PagedVectorRef lowerSort(nautilus::val<AggregationState*> aggregationState, PipelineMemoryProvider& pipelineMemoryProvider);
     Nautilus::Record lower(nautilus::val<AggregationState*> aggregationState, PipelineMemoryProvider& pipelineMemoryProvider) override;
     void reset(nautilus::val<AggregationState*> aggregationState, PipelineMemoryProvider& pipelineMemoryProvider) override;
     void cleanup(nautilus::val<AggregationState*> aggregationState) override;

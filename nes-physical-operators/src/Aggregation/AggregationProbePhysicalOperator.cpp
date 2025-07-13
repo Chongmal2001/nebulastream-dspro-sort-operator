@@ -16,9 +16,11 @@
 #include <memory>
 #include <utility>
 #include <vector>
+
 #include <Aggregation/AggregationOperatorHandler.hpp>
 #include <Aggregation/AggregationProbePhysicalOperator.hpp>
 #include <Aggregation/Function/AggregationFunction.hpp>
+#include <Aggregation/Function/MedianAggregationFunction.hpp>
 #include <Aggregation/WindowAggregation.hpp>
 #include <Nautilus/Interface/HashMap/ChainedHashMap/ChainedHashMapRef.hpp>
 #include <Nautilus/Interface/HashMap/HashMap.hpp>
@@ -128,8 +130,22 @@ void AggregationProbePhysicalOperator::open(ExecutionContext& executionCtx, Reco
         const auto recordKey = entryRef.getKey();
         Record outputRecord;
         auto finalStatePtr = static_cast<nautilus::val<AggregationState*>>(entryRef.getValueMemArea());
+
         for (const auto& aggFunction : nautilus::static_iterable(aggregationFunctions))
         {
+            auto* medianFunction = dynamic_cast<MedianAggregationFunction*>(aggFunction.get());
+            if (medianFunction != nullptr)
+            {
+                auto sortedPagedVectorRef=medianFunction->lowerSort(finalStatePtr, executionCtx.pipelineMemoryProvider);
+                finalStatePtr = finalStatePtr + aggFunction->getSizeOfStateInBytes();
+                const auto allFieldNames = medianFunction->getMemoryProviderPagedVector()->getMemoryLayout()->getSchema().getFieldNames();
+                const auto endIt = sortedPagedVectorRef.end(allFieldNames);
+                for (auto candidateIt = sortedPagedVectorRef.begin(allFieldNames); candidateIt != endIt; ++candidateIt)
+                {
+                    candidateIt.
+                }
+                continue;
+            }
             outputRecord.reassignFields(aggFunction->lower(finalStatePtr, executionCtx.pipelineMemoryProvider));
             finalStatePtr = finalStatePtr + aggFunction->getSizeOfStateInBytes();
         }
