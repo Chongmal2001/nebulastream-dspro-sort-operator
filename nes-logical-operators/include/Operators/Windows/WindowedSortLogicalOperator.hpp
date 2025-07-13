@@ -102,7 +102,7 @@ public:
     };
 
 private:
-    static constexpr std::string_view NAME = "WindowSort";
+    static constexpr std::string_view NAME = "WindowedSort";
 
     std::shared_ptr<Windowing::WindowType> windowType;
     std::vector<std::pair<FieldAccessLogicalFunction, bool>> sortFieldsAndDirections; // store sort fields and directions, true = ascending
