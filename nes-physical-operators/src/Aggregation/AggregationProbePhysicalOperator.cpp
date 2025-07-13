@@ -136,13 +136,19 @@ void AggregationProbePhysicalOperator::open(ExecutionContext& executionCtx, Reco
             auto* medianFunction = dynamic_cast<MedianAggregationFunction*>(aggFunction.get());
             if (medianFunction != nullptr)
             {
-                auto sortedPagedVectorRef=medianFunction->lowerSort(finalStatePtr, executionCtx.pipelineMemoryProvider);
+                auto sortedPagedVectorRef = medianFunction->lowerSort(finalStatePtr, executionCtx.pipelineMemoryProvider);
                 finalStatePtr = finalStatePtr + aggFunction->getSizeOfStateInBytes();
                 const auto allFieldNames = medianFunction->getMemoryProviderPagedVector()->getMemoryLayout()->getSchema().getFieldNames();
                 const auto endIt = sortedPagedVectorRef.end(allFieldNames);
                 for (auto candidateIt = sortedPagedVectorRef.begin(allFieldNames); candidateIt != endIt; ++candidateIt)
                 {
-                    candidateIt.
+                    auto candidatePos = candidateIt - pagedVectorRef.begin(allFieldNames);
+                    auto outputRecord = pagedVectorRef.readRecord(candidatePos, allFieldNames);
+                    outputRecord.reassignFields(recordKey);
+                    outputRecord.write(windowMetaData.windowStartFieldName, windowStart.convertToValue());
+                    outputRecord.write(windowMetaData.windowEndFieldName, windowEnd.convertToValue());
+                    executeChild(executionCtx, outputRecord);
+
                 }
                 continue;
             }
