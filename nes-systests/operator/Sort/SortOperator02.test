@@ -30,9 +30,6 @@ INTO sinkStream
 12,2,2
 4,1,3
 
-
-
-
 # Checking if a count over a tumbling window works for all data types
 SELECT COUNT(val) as val_out
 FROM streamCount
