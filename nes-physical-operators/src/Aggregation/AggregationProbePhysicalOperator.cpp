@@ -142,12 +142,12 @@ void AggregationProbePhysicalOperator::open(ExecutionContext& executionCtx, Reco
                 const auto endIt = sortedPagedVectorRef.end(allFieldNames);
                 for (auto candidateIt = sortedPagedVectorRef.begin(allFieldNames); candidateIt != endIt; ++candidateIt)
                 {
-                    auto candidatePos = candidateIt - pagedVectorRef.begin(allFieldNames);
-                    auto outputRecord = pagedVectorRef.readRecord(candidatePos, allFieldNames);
-                    outputRecord.reassignFields(recordKey);
-                    outputRecord.write(windowMetaData.windowStartFieldName, windowStart.convertToValue());
-                    outputRecord.write(windowMetaData.windowEndFieldName, windowEnd.convertToValue());
-                    executeChild(executionCtx, outputRecord);
+                    auto candidatePos = candidateIt - sortedPagedVectorRef.begin(allFieldNames);
+                    auto newOutputRecord = sortedPagedVectorRef.readRecord(candidatePos, allFieldNames);
+                    newOutputRecord.reassignFields(recordKey);
+                    newOutputRecord.write(windowMetaData.windowStartFieldName, windowStart.convertToValue());
+                    newOutputRecord.write(windowMetaData.windowEndFieldName, windowEnd.convertToValue());
+                    executeChild(executionCtx, newOutputRecord);
 
                 }
                 continue;
