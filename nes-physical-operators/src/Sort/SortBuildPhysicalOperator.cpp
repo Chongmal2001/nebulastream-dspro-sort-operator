@@ -61,6 +61,6 @@ void SortBuildPhysicalOperator::execute(ExecutionContext& executionCtx, Record& 
     /// Write record to the pagedVector
     const Interface::PagedVectorRef pagedVectorRef(
         sortPagedVectorMemRef, memoryProvider, executionCtx.pipelineMemoryProvider.bufferProvider);
-    pagedVectorRef.writeRecord(record, executionCtx.pipelineMemoryProvider.bufferProvider);
+        pagedVectorRef.writeRecord(record, executionCtx.pipelineMemoryProvider.bufferProvider);
 }
 }

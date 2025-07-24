@@ -78,6 +78,21 @@ void PagedVectorRef::writeRecord(const Record& record, const nautilus::val<Memor
     recordBuffer.setNumRecords(numTuplesOnPage + 1);
 }
 
+void PagedVectorRef::writeRecordAt(
+    nautilus::val<uint64_t>& pos,
+    const Record& record,
+    const nautilus::val<Memory::AbstractBufferProvider*>& bufferProvider) const
+{
+    auto recordBuffer = RecordBuffer(invoke(createNewEntryProxy, pagedVectorRef, bufferProvider, memoryLayout));
+    auto numTuplesOnPage = recordBuffer.getNumRecords();
+    memoryProvider->writeRecord(pos, recordBuffer, record, bufferProvider);
+
+    /// Provides same functionality as writeRecord
+    if (pos >= numTuplesOnPage) {
+        recordBuffer.setNumRecords(pos + 1);
+    }
+}
+
 Record PagedVectorRef::readRecord(const nautilus::val<uint64_t>& pos, const std::vector<Record::RecordFieldIdentifier>& projections) const
 {
     /// As we can not return two values via one invoke, we have to perform two invokes
