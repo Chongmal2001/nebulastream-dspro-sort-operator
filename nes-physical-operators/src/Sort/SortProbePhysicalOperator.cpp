@@ -113,28 +113,30 @@ namespace NES
         for (const auto& [field, ascending] : sortFieldsAndDirections) {
             std::cout << "Sorting by field: " << field << ", ascending: " << ascending << "\n";
         }
-        out << "Insertion sort on PagedVector with " << pagedVector.getTotalNumberOfEntries() << " entries." << "\n";
+        auto totalEntries = pagedVector.getTotalNumberOfEntries();
+        out << "Insertion sort on PagedVector with " << totalEntries << " entries." << "\n";
         Nautilus::Record::RecordFieldIdentifier sortField = sortFieldsAndDirections.front().first;
-        for (nautilus::val<uint64_t> i = 1; i < pagedVector.getTotalNumberOfEntries() - 1; ++i) {
-            const auto key = pagedVector.readRecord(i, allFieldNames);
-            out << "Current record: " << key << "\n";
-            nautilus::val<uint64_t> j = i - 1;
-            // for now, only consider a single sort field
-            while (j >= 0 && pagedVector.readRecord(j, allFieldNames).read(sortField) > key.read(sortField)) {
-                auto temp = pagedVector.readRecord(j, allFieldNames);
-                auto insertIndex = j + nautilus::val<uint64_t>(1);
-                pagedVector.writeRecordAt(insertIndex, temp, executionCtx.pipelineMemoryProvider.bufferProvider);
-                --j;
+        if (totalEntries > 1) {
+            for (nautilus::val<uint64_t> i = 1; i < totalEntries; ++i) {
+                const auto key = pagedVector.readRecord(i, allFieldNames);
+                out << "Current record: " << key << "\n";
+                nautilus::val<int64_t> j = static_cast<nautilus::val<int64_t>>(i) - 1;
+                // for now, only consider a single sort field
+                while (j >= 0) {
+                    if (pagedVector.readRecord(j, allFieldNames).read(sortField) > key.read(sortField)){
+                        auto temp = pagedVector.readRecord(j, allFieldNames);
+                        auto insertIndex = static_cast<nautilus::val<uint64_t>>(j + 1);
+                        pagedVector.writeRecordAt(insertIndex, temp, executionCtx.pipelineMemoryProvider.bufferProvider);
+                        --j;
+                    } else {
+                        break;
+                    }
+                }
+                auto insertIndex = static_cast<nautilus::val<uint64_t>>(j + 1);
+                pagedVector.writeRecordAt(insertIndex, key, executionCtx.pipelineMemoryProvider.bufferProvider);
             }
-            auto insertIndex = j + nautilus::val<uint64_t>(1);
-            pagedVector.writeRecordAt(insertIndex, key, executionCtx.pipelineMemoryProvider.bufferProvider);
         }
 
-
-        for (auto& fieldName : allFieldNames) {
-            std::cout << fieldName << " ";
-        }
-        std::cout << std::endl;
         std::cout << "Contents of result PagedVector:" << std::endl;
         for (auto it = pagedVector.begin(allFieldNames); it != outputRecords.end(allFieldNames); ++it){
             Record outputRecord = *it;
