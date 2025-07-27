@@ -111,12 +111,12 @@ namespace NES
         std::cout << "All field names in output record:" << std::endl;
         const auto allFieldNames = memoryProvider->getMemoryLayout()->getSchema().getFieldNames();
         // insertion sort
-        RecordFieldIdentifier sortField = sortFieldsAndDirections.front().first;
+        Nautilus::Record::RecordFieldIdentifier sortField = sortFieldsAndDirections.front().first;
         for (nautilus::val<uint64_t> i = 1; i < pagedVector.getTotalNumberOfEntries() - 1; ++i) {
             const auto key = pagedVector.readRecord(i, allFieldNames);
             nautilus::val<uint64_t> j = i - 1;
             // for now, only consider a single sort field
-            while (j >= 0 && pagedVector.readRecord(j, allFieldNames).read(sortKey) > key.read(sortKey)) {
+            while (j >= 0 && pagedVector.readRecord(j, allFieldNames).read(sortField) > key.read(sortField)) {
                 pagedVector.writeRecordAt(j + 1, pagedVector.readRecord(j, allFieldNames), executionCtx.pipelineMemoryProvider.bufferProvider);
                 --j;
             }
