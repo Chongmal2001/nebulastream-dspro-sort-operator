@@ -114,15 +114,12 @@ LogicalOperator WindowedSortLogicalOperator::withInferredSchema(std::vector<Sche
     for (const auto field : getSortFieldsAndDirections())
     {
         auto onFieldName = field.first.getFieldName();
-        const auto attributeNameResolver = onFieldName.substr(0, onFieldName.find(Schema::ATTRIBUTE_NAME_SEPARATOR) + 1);
+        const auto& newQualifierForSystemField = firstSchema.getQualifierNameForSystemGeneratedFieldsWithSeparator();
         std::string qualifiedName;
-        if (onFieldName.find(Schema::ATTRIBUTE_NAME_SEPARATOR) == std::string::npos) {
-            // If not qualified, prepend the prefix
-            qualifiedName = attributeNameResolver + onFieldName;
+        if (onFieldName.find(newQualifierForSystemField) != 0) { // Only prepend if not already present
+            qualifiedName = newQualifierForSystemField + onFieldName;
         } else {
-            // If already qualified, just keep as is or extract the actual field name and prepend
-            auto pureFieldName = onFieldName.substr(onFieldName.find_last_of(Schema::ATTRIBUTE_NAME_SEPARATOR) + 1);
-            qualifiedName = attributeNameResolver + pureFieldName;
+            qualifiedName = onFieldName;
         }
         auto newField = field.first.withFieldName(qualifiedName).get<FieldAccessLogicalFunction>();
         newSortFieldsAndDirections.push_back({newField, field.second});

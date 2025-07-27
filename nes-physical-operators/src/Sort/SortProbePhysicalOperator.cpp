@@ -110,6 +110,9 @@ namespace NES
         // required for debugging output
         nautilus::val<std::ostream> out(&std::cout);
         // insertion sort
+        for (const auto& [field, ascending] : sortFieldsAndDirections) {
+            std::cout << "Sorting by field: " << field << ", ascending: " << ascending << "\n";
+        }
         out << "Insertion sort on PagedVector with " << pagedVector.getTotalNumberOfEntries() << " entries." << "\n";
         Nautilus::Record::RecordFieldIdentifier sortField = sortFieldsAndDirections.front().first;
         for (nautilus::val<uint64_t> i = 1; i < pagedVector.getTotalNumberOfEntries() - 1; ++i) {
