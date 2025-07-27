@@ -70,6 +70,11 @@ PagedVectorRef::PagedVectorRef(
 {
 }
 
+nautilus::val<uint64_t> PagedVectorRef::getTotalNumberOfEntries() const
+{
+    return invoke(getTotalNumberOfEntriesProxy, pagedVectorRef);
+}
+
 void PagedVectorRef::writeRecord(const Record& record, const nautilus::val<Memory::AbstractBufferProvider*>& bufferProvider) const
 {
     auto recordBuffer = RecordBuffer(invoke(createNewEntryProxy, pagedVectorRef, bufferProvider, memoryLayout));

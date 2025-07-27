@@ -44,10 +44,9 @@ public:
     /// @param record the new record to be written
     /// @param bufferProvider: Buffer provider used for acquiring memory for the write operation, if needed
     void writeRecord(const Record& record, const nautilus::val<Memory::AbstractBufferProvider*>& bufferProvider) const;
-
-    /// Added
-    /// Writes a new record into pagedVectorRef at a certain index
+    /// Writes a new record to a specified pos
     void writeRecordAt(nautilus::val<uint64_t>& pos, const Record& record, const nautilus::val<Memory::AbstractBufferProvider*>& bufferProvider) const;
+    nautilus::val<uint64_t> getTotalNumberOfEntries() const;
 
     /// @brief Reads the specified fields of a record from the pagedVectorRef
     /// @param pos record position in pagedVector

@@ -119,7 +119,7 @@ LogicalOperator WindowedSortLogicalOperator::withInferredSchema(std::vector<Sche
 
     copy.windowType->inferStamp(firstSchema);
     copy.inputSchema = firstSchema;
-    copy.outputSchema = Schema{copy.outputSchema.memoryLayoutType};
+    copy.outputSchema = Schema{firstSchema.memoryLayoutType};
     // propagate input schema to output schema
     copy.outputSchema.appendFieldsFromOtherSchema(firstSchema);
 

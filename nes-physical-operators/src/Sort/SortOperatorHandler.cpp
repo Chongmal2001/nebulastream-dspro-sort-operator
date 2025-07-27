@@ -80,6 +80,15 @@ void SortOperatorHandler::triggerSlices(const std::map<WindowInfoAndSequenceNumb
 
             pipelineCtx->emitBuffer(tupleBuffer);
 
+            NES_TRACE(
+                "Emitted SliceId {} with watermarkTs {} sequenceNumber {} originId {} for window info: {}-{}",
+                bufferMemory->sliceEnd,
+                tupleBuffer.getWatermark(),
+                tupleBuffer.getSequenceDataAsString(),
+                tupleBuffer.getOriginId(),
+                windowInfo.windowInfo.windowStart,
+                windowInfo.windowInfo.windowEnd);
+
             ++chunkNumber;
         }
     }

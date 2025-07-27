@@ -104,10 +104,35 @@ namespace NES
         SortFunction sortFunction = SortFunction(sortFieldsAndDirections, memoryProvider);
         /// perform sort operation on complete dataset, return PagedVectorRef containing sorted records
         const Interface::PagedVectorRef outputRecords = sortFunction.lower(&pagedVector); //, executionCtx.pipelineMemoryProvider);
+
         /// iterate over all records in sorted pagedVector, send downstream via executeChild()
-        const auto allFieldNames = memoryProvider->getMemoryLayout()->getSchema().getFieldNames(); // include all field names in output record
-        for (auto it = outputRecords.begin(allFieldNames); it != outputRecords.end(allFieldNames); ++it){
+        std::cout << "Schema for PagedVector in Probe operator:" << std::endl;
+        std::cout << memoryProvider->getMemoryLayout()->getSchema() << std::endl;
+        std::cout << "All field names in output record:" << std::endl;
+        const auto allFieldNames = memoryProvider->getMemoryLayout()->getSchema().getFieldNames();
+        // insertion sort
+        RecordFieldIdentifier sortField = sortFieldsAndDirections.front().first;
+        for (nautilus::val<uint64_t> i = 1; i < pagedVector.getTotalNumberOfEntries() - 1; ++i) {
+            const auto key = pagedVector.readRecord(i, allFieldNames);
+            nautilus::val<uint64_t> j = i - 1;
+            // for now, only consider a single sort field
+            while (j >= 0 && pagedVector.readRecord(j, allFieldNames).read(sortKey) > key.read(sortKey)) {
+                pagedVector.writeRecordAt(j + 1, pagedVector.readRecord(j, allFieldNames), executionCtx.pipelineMemoryProvider.bufferProvider);
+                --j;
+            }
+            pagedVector.writeRecordAt(j + 1, key, executionCtx.pipelineMemoryProvider.bufferProvider);
+        }
+
+
+        for (auto& fieldName : allFieldNames) {
+            std::cout << fieldName << " ";
+        }
+        std::cout << std::endl;
+        std::cout << "Contents of result PagedVector:" << std::endl;
+        for (auto it = pagedVector.begin(allFieldNames); it != outputRecords.end(allFieldNames); ++it){
             Record outputRecord = *it;
+            std::cout << &outputRecord << std::endl;
+
             /// Adding the window start and end to the output record and then passing the record to the child
             //outputRecord.reassignFields(recordKey);
             outputRecord.write(windowMetaData.windowStartFieldName, windowStart.convertToValue());
