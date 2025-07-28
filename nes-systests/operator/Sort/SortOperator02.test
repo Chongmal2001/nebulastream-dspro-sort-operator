@@ -67,7 +67,7 @@ INTO sinkCount
 200,300,10#,30,250
 
 
-#test works in my branch
+#test asc
 SELECT * FROM streamSort2Val
 ORDER BY val ASC
 WINDOW TUMBLING(ts, size 100 ms)
@@ -79,6 +79,35 @@ INTO sinkSort2Val
 -42,30,200,200,300
 5,23,275,200,300
 10,30,250,200,300
+
+#test desc
+SELECT * FROM streamSort2Val
+ORDER BY val DESC
+WINDOW TUMBLING(ts, size 100 ms)
+INTO sinkSort2Val
+----
+2,20,125,100,200
+1,10,100,100,200
+0,0,150,100,200
+10,30,250,200,300
+5,23,275,200,300
+-42,30,200,200,300
+
+#test on val2 and desc
+#special case because two are the same value 30, here: fifo, but are there problems multithreaded?
+SELECT * FROM streamSort2Val
+ORDER BY val2 DESC
+WINDOW TUMBLING(ts, size 100 ms)
+INTO sinkSort2Val
+----
+2,20,125,100,200
+1,10,100,100,200
+0,0,150,100,200
+10,30,250,200,300
+-42,30,200,200,300
+5,23,275,200,300
+
+
 
 
 

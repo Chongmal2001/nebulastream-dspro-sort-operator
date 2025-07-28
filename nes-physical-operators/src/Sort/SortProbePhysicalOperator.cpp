@@ -116,6 +116,8 @@ namespace NES
         auto totalEntries = pagedVector.getTotalNumberOfEntries();
         out << "Insertion sort on PagedVector with " << totalEntries << " entries." << "\n";
         Nautilus::Record::RecordFieldIdentifier sortField = sortFieldsAndDirections.front().first;
+        const nautilus::val<bool> ascending = sortFieldsAndDirections.front().second;
+
         if (totalEntries > 1) {
             for (nautilus::val<uint64_t> i = 1; i < totalEntries; ++i) {
                 const auto key = pagedVector.readRecord(i, allFieldNames);
@@ -123,7 +125,9 @@ namespace NES
                 nautilus::val<int64_t> j = static_cast<nautilus::val<int64_t>>(i) - 1;
                 // for now, only consider a single sort field
                 while (j >= 0) {
-                    if (pagedVector.readRecord(j, allFieldNames).read(sortField) > key.read(sortField)){
+                    // assuming only one filed ||-Operator for asc/desc
+                    if ((ascending && pagedVector.readRecord(j, allFieldNames).read(sortField) > key.read(sortField))
+                        || (!ascending && pagedVector.readRecord(j, allFieldNames).read(sortField) < key.read(sortField))){
                         auto temp = pagedVector.readRecord(j, allFieldNames);
                         auto insertIndex = static_cast<nautilus::val<uint64_t>>(j + 1);
                         pagedVector.writeRecordAt(insertIndex, temp, executionCtx.pipelineMemoryProvider.bufferProvider);
