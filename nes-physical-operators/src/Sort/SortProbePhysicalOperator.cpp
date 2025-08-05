@@ -133,25 +133,23 @@ namespace NES
 
         /// iterate over all records in sorted pagedVector, send downstream via executeChild()
         const auto allFieldNames = memoryProvider->getMemoryLayout()->getSchema().getFieldNames();
+
         // required for debugging output
         nautilus::val<std::ostream> out(&std::cout);
-        // insertion sort
-        for (const auto& [field, ascending] : sortFieldsAndDirections) {
-            std::cout << "Sorting by field: " << field << ", ascending: " << ascending << "\n";
-        }
+
         auto totalEntries = pagedVector.getTotalNumberOfEntries();
-        out << "Insertion sort on PagedVector with " << totalEntries << " entries." << "\n";
+        // out << "Insertion sort on PagedVector with " << totalEntries << " entries." << "\n";
         Nautilus::Record::RecordFieldIdentifier sortField = sortFieldsAndDirections.front().first;
         const nautilus::val<bool> ascending = sortFieldsAndDirections.front().second;
 
         if (totalEntries > 1) {
             for (nautilus::val<uint64_t> i = 1; i < totalEntries; ++i) {
                 const auto key = pagedVector.readRecord(i, allFieldNames);
-                out << "Current record: " << key << "\n";
+                // out << "Current record: " << key << "\n";
                 nautilus::val<int64_t> j = static_cast<nautilus::val<int64_t>>(i) - 1;
                 // for now, only consider a single sort field
                 while (j >= 0) {
-                    // assuming only one filed ||-Operator for asc/desc
+                    // assuming only one field ||-Operator for asc/desc
                     if ((ascending && pagedVector.readRecord(j, allFieldNames).read(sortField) > key.read(sortField))
                         || (!ascending && pagedVector.readRecord(j, allFieldNames).read(sortField) < key.read(sortField))){
                         auto temp = pagedVector.readRecord(j, allFieldNames);
@@ -167,10 +165,10 @@ namespace NES
             }
         }
 
-        std::cout << "Contents of result PagedVector:" << std::endl;
+        // std::cout << "Contents of result PagedVector:" << std::endl;
         for (auto it = pagedVector.begin(allFieldNames); it != pagedVector.end(allFieldNames); ++it){
             Record outputRecord = *it;
-            out << outputRecord << "\n";
+            // out << outputRecord << "\n";
 
             /// Adding the window start and end to the output record and then passing the record to the child
             //outputRecord.reassignFields(recordKey);

@@ -952,7 +952,7 @@ void AntlrSQLQueryPlanCreator::exitSortItem(AntlrSQLParser::SortItemContext* con
     AntlrSQLHelper helper = helpers.top();
     std::string fieldName = context->identifier()->getText();
     bool ascending = context->DESC() == nullptr; // default ASC if DESC not present
-    std::cout << "Adding sort item: " << fieldName << " " << (ascending ? "ASC" : "DESC") << std::endl;
+    // std::cout << "Adding sort item: " << fieldName << " " << (ascending ? "ASC" : "DESC") << std::endl;
     helper.orderByFields.emplace_back(std::pair(FieldAccessLogicalFunction(fieldName), ascending));
     poppush(helper);
     AntlrSQLBaseListener::exitSortItem(context);

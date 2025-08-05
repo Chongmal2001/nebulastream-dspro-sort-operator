@@ -103,10 +103,10 @@ RewriteRuleResultSubgraph LowerToPhysicalWindowedSort::apply(LogicalOperator log
     auto layout = std::make_shared<Memory::MemoryLayouts::ColumnLayout>(
         NES::Configurations::DEFAULT_PAGED_VECTOR_SIZE, logicalOperator.getInputSchemas()[0]);
     auto memoryProvider = std::make_shared<ColumnTupleBufferMemoryProvider>(layout);
-    std::cout << "input schema for logical sort operator:" << std::endl;
-    std::cout << inputSchema << std::endl;
-    std::cout << "output schema for logical sort operator:" << std::endl;
-    std::cout << outputSchema << std::endl;
+    // std::cout << "input schema for logical sort operator:" << std::endl;
+    // std::cout << inputSchema << std::endl;
+    // std::cout << "output schema for logical sort operator:" << std::endl;
+    // std::cout << outputSchema << std::endl;
     const auto windowMetaData = WindowMetaData{sortOperator.getWindowStartFieldName(), sortOperator.getWindowEndFieldName()};
     auto sliceAndWindowStore = std::make_unique<DefaultTimeBasedSliceStore>(
         windowType->getSize().getTime(), windowType->getSlide().getTime(), inputOriginIds.size());
