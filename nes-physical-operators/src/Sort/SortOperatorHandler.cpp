@@ -38,11 +38,11 @@ std::function<std::vector<std::shared_ptr<Slice>>(SliceStart, SliceEnd)> SortOpe
     PRECONDITION(
         numberOfWorkerThreads > 0, "Number of worker threads not set for window based operator. Was setWorkerThreads() being called?");
     return std::function(
-        [numberOfWorkerThreads = numberOfWorkerThreads,
-         outputOriginId = outputOriginId](SliceStart sliceStart, SliceEnd sliceEnd) -> std::vector<std::shared_ptr<Slice>>
+        [numberOfWorkerThreads = numberOfWorkerThreads/*,
+         outputOriginId = outputOriginId*/](SliceStart sliceStart, SliceEnd sliceEnd) -> std::vector<std::shared_ptr<Slice>>
         {
-            NES_TRACE(
-                "Creating new NLJ slice for sliceStart {} and sliceEnd {} for output origin {}", sliceStart, sliceEnd, outputOriginId);
+            //NES_TRACE(
+            //    "Creating new NLJ slice for sliceStart {} and sliceEnd {} for output origin {}", sliceStart, sliceEnd, outputOriginId);
             return {std::make_shared<SortSlice>(sliceStart, sliceEnd, numberOfWorkerThreads)};
         });
 }
@@ -88,7 +88,6 @@ void SortOperatorHandler::triggerSlices(const std::map<WindowInfoAndSequenceNumb
                 tupleBuffer.getOriginId(),
                 windowInfo.windowInfo.windowStart,
                 windowInfo.windowInfo.windowEnd);
-
             ++chunkNumber;
         }
     }

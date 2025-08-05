@@ -29,7 +29,8 @@ option(NES_ENABLE_EXPERIMENTAL_EXECUTION_MLIR_INLINING "Enables the inlining for
 option(NES_LOG_WITH_STACKTRACE "Log exceptions with stacktrace" ON)
 option(ENABLE_LARGE_TESTS "Runs testcases with larger input data" OFF)
 
-set(NES_LOG_LEVEL "TRACE" CACHE STRING "LogLevel")
+set(NES_LOG_LEVEL TRACE)
+#set(NES_LOG_LEVEL "TRACE" CACHE STRING "LogLevel")
 if (NES_LOG_WITH_STACKTRACE)
     add_compile_definitions(NES_LOG_WITH_STACKTRACE)
 endif ()

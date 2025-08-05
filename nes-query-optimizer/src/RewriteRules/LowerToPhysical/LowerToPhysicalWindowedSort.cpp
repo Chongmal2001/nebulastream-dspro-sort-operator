@@ -8,7 +8,6 @@
 #include <vector>
 #include <Sort/SortBuildPhysicalOperator.hpp>
 #include <Sort/SortProbePhysicalOperator.hpp>
-#include <Sort/SortFunction.hpp>
 #include <Sort/SortOperatorHandler.hpp>
 #include <Configurations/Worker/QueryOptimizerConfiguration.hpp>
 #include <DataTypes/DataTypeProvider.hpp>

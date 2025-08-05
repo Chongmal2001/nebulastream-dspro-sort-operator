@@ -15,12 +15,10 @@ limitations under the License.
 #include <cstdint>
 #include <memory>
 #include <utility>
-#include <Functions/PhysicalFunction.hpp>
 #include <Identifiers/Identifiers.hpp>
 #include <Sort/SortOperatorHandler.hpp>
 #include <Sort/SortProbePhysicalOperator.hpp>
 #include <Sort/SortSlice.hpp>
-#include <Sort/SortFunction.hpp>
 #include <Nautilus/Interface/MemoryProvider/TupleBufferMemoryProvider.hpp>
 #include <Nautilus/Interface/NESStrongTypeRef.hpp>
 #include <Nautilus/Interface/PagedVector/PagedVectorRef.hpp>
@@ -69,6 +67,38 @@ namespace NES
 
         return sortWindowTriggerTask->sliceEnd;
     }
+    /*
+    // fieldsToEncode: vector of field names you want in your key
+    size_t computeKeySize(const Schema& schema, const std::vector<Nautilus::Record::RecordFieldIdentifier>& fieldsToEncode) {
+        size_t keySize = 0;
+        for (const auto& fieldName : fieldsToEncode) {
+            auto fieldOpt = schema.getFieldByName(fieldName);
+            if (!fieldOpt.has_value()) {
+                throw std::runtime_error("Field " + fieldName + " not found in schema");
+            }
+            keySize += fieldOpt->dataType.getSizeInBytes();
+        }
+        return keySize;
+    }
+
+    // helper function to add encoded keys to the paged vector, only designed to work for numeric types (for now9
+    void addEncodedKeys(const Nautilus::Interface::PagedVectorRef& pagedVector,
+                        const Nautilus::Interface::MemoryProvider::TupleBufferMemoryProvider& memoryProvider,
+                        const std::vector<std::pair<Nautilus::Record::RecordFieldIdentifier, nautilus::val<bool>>>& sortFieldsAndDirections)
+    {
+        const auto allFieldNames = memoryProvider.getMemoryLayout()->getSchema().getFieldNames();
+
+        for (auto it = pagedVector.begin(allFieldNames); it != pagedVector.end(allFieldNames); ++it){
+            Record record = *it;
+            nautilus::val<uint8_t>* encodedKey;
+            for (const auto& [field, ascending] : sortFieldsAndDirections) {
+                auto value = record.read(field);
+                encodedKey += sizeof(value);
+            }
+            record.write(Nautilus::Record::RecordFieldIdentifier("sortKey"), encodedKey);
+        }
+
+    }*/
 
     void SortProbePhysicalOperator::open(ExecutionContext& executionCtx, RecordBuffer& recordBuffer) const
     {
@@ -100,10 +130,6 @@ namespace NES
 
         const Interface::PagedVectorRef pagedVector(
             pagedVectorRef, memoryProvider, executionCtx.pipelineMemoryProvider.bufferProvider);
-
-        SortFunction sortFunction = SortFunction(sortFieldsAndDirections, memoryProvider);
-        /// perform sort operation on complete dataset, return PagedVectorRef containing sorted records
-        const Interface::PagedVectorRef outputRecords = sortFunction.lower(&pagedVector); //, executionCtx.pipelineMemoryProvider);
 
         /// iterate over all records in sorted pagedVector, send downstream via executeChild()
         const auto allFieldNames = memoryProvider->getMemoryLayout()->getSchema().getFieldNames();
@@ -142,7 +168,7 @@ namespace NES
         }
 
         std::cout << "Contents of result PagedVector:" << std::endl;
-        for (auto it = pagedVector.begin(allFieldNames); it != outputRecords.end(allFieldNames); ++it){
+        for (auto it = pagedVector.begin(allFieldNames); it != pagedVector.end(allFieldNames); ++it){
             Record outputRecord = *it;
             out << outputRecord << "\n";
 
